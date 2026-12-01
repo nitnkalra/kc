@@ -149,7 +149,13 @@ Required columns to fill for each session:
 | `Name` | Presenter's display name |
 | `Email` | **Presenter's email — must match `employee_master.xlsx`** |
 | `Topic` | Session topic |
-| `Session_Type` | Type of session (e.g. `presentation`, `decode`) |
+| `Session_Type` | Type of session: blank / `regular`, or `decode-it` |
+| `OpenMic_Email` | *Decode-it only, optional.* Comma-separated emails of all Open Mic participants → 5 pts each |
+| `Quiz_Winner_Email` | *Decode-it only, optional.* Email of the quiz 1st position → 10 pts |
+
+> **Decode-it:** put every speaker's email in `Email` (comma-separated). The 100-pt pool is split equally among speakers (4 speakers → 25 each). Speakers get ONLY the pool share - no attendance / feedback points, same as Tech Tuesday presenters (switch: `DECODE_SPEAKER_EARNS_ATTENDANCE` in `config/scoring_rules.py`). Open Mic participants and the quiz winner also earn normal attendance (%-based) + feedback points. Open Mic + Quiz points appear in the `Activity_Points` column.
+
+> **Multi-day decode-it session** (e.g. 17 + 19 Nov): one row in `all_session_details.xlsx`, one session folder, one attendance file per day (`attendance_17nov.xlsx`, `attendance_19nov.xlsx` - any name starting with `attendance`). Attendance % = time attended across all days ÷ total session time of all days. `feedback.xlsx` only once. Session date = day 1.
 
 > **Email is mandatory.** Presenter detection and score assignment are email-based. A missing or mismatched email will cause the presenter to be treated as a regular attendee and result in incorrect scores.
 

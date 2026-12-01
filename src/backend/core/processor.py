@@ -37,11 +37,39 @@ from config import (
     SESSION_TYPE_COLUMN,
     DECODE_SESSION_TYPE,
     DECODE_PRESENTATION_POOL,
+    DECODE_SPEAKER_EARNS_ATTENDANCE,
+    # Decode-it activities (Open Mic + Quiz)
+    OPEN_MIC_EMAIL_COLUMN,
+    QUIZ_WINNER_EMAIL_COLUMN,
+    OPEN_MIC_POINTS,
+    QUIZ_WINNER_POINTS,
     # Bot
     BOT_EMAIL,
 )
 
+from core.attendance import attendance_files, bot_times, read_attendance
 from core.scoring import get_attendance_points
+
+# History row layout (positional lists, built into a DataFrame at the end):
+#  0 Session_ID | 1 Topic | 2 Employee | 3 Attendance_% | 4 Attendance_Points
+#  5 Feedback_Points | 6 Presentation_Points | 7 Volunteer_Points
+#  8 Consecutive_Bonus | 9 Activity_Points | 10 Total_Points
+HISTORY_COLUMNS = [
+    "Session_ID", "Topic", "Employee",
+    "Attendance_%", "Attendance_Points", "Feedback_Points",
+    "Presentation_Points", "Volunteer_Points", "Consecutive_Bonus",
+    "Activity_Points", "Total_Points",
+]
+
+
+def _email_list(value) -> list:
+    """Comma-separated emails from an Excel cell -> clean, lower-case, unique list."""
+    out = []
+    for e in str(value).split(","):
+        e = e.strip().lower()
+        if e and e not in ("nan", "none") and e not in out:
+            out.append(e)
+    return out
 
 
 # ---------------------------------------------------------------------------
@@ -63,32 +91,16 @@ def _derive_session_times(
     timestamps cannot be parsed. The attendance_df is returned pre-processed
     (columns stripped, Email lowered) to avoid re-reading the file in the main loop.
     """
-    attendance = pd.read_excel(attendance_file)
-    attendance = attendance.rename(columns=str.strip)
-    attendance["Email"] = (
-        attendance["Email"].astype(str).str.lower().str.strip()
-    )
-
-    bot_rows = attendance[attendance["Email"] == BOT_EMAIL]
-
-    if bot_rows.empty:
+    attendance = read_attendance(attendance_file)
+    times = bot_times(attendance)
+    if times is None:
         logger.warning(
-            f"KC bot ({BOT_EMAIL}) not found in {attendance_file.name} "
-            f"— cannot derive session times."
+            f"KC bot ({BOT_EMAIL}) not found / timestamps unreadable in "
+            f"{attendance_file.name} — cannot derive session times."
         )
         return None
-
-    try:
-        # Use the first bot row (normally only one exists)
-        bot_row = bot_rows.iloc[0]
-        start_dt = pd.to_datetime(bot_row["First Join"])
-        end_dt = pd.to_datetime(bot_row["Last Leave"])
-        return start_dt, end_dt, attendance
-    except (ValueError, TypeError, KeyError) as e:
-        logger.error(
-            f"Failed to parse KC bot timestamps in {attendance_file.name}: {e}"
-        )
-        return None
+    start_dt, end_dt = times
+    return start_dt, end_dt, attendance
 
 
 # ---------------------------------------------------------------------------
@@ -299,7 +311,7 @@ def _append_volunteer_rows(
                             old_att = history_rows[existing_idx][4]
                             history_rows[existing_idx][3] = 100
                             history_rows[existing_idx][4] = VOLUNTEER_HOST_ATTENDANCE_POINTS
-                            history_rows[existing_idx][9] += (
+                            history_rows[existing_idx][10] += (
                                 VOLUNTEER_HOST_ATTENDANCE_POINTS - old_att
                             )
                     else:
@@ -314,6 +326,7 @@ def _append_volunteer_rows(
                     att_pct, att_pts, 0, 0,  # Attendance_%, Att_Pts, Fb_Pts, Pres_Pts
                     points,                   # Volunteer_Points
                     0,                        # Consecutive_Bonus
+                    0,                        # Activity_Points
                     total,                    # Total_Points
                 ])
 
@@ -398,6 +411,7 @@ def _append_consecutive_bonus_rows(
                     0, 0, 0, 0,
                     0,
                     CONSECUTIVE_SESSION_BONUS,
+                    0,                          # Activity_Points
                     CONSECUTIVE_SESSION_BONUS,
                 ])
 
@@ -474,28 +488,63 @@ def process_season(logger) -> pd.DataFrame:
         session_id = str(session["Session_ID"]).strip()
         topic      = str(session["Topic"]).strip()
 
-        session_folder  = SEASON_FOLDER / session_id
-        attendance_file = session_folder / ATTENDANCE_FILE
-        feedback_file   = session_folder / FEEDBACK_FILE
+        session_folder = SEASON_FOLDER / session_id
+        feedback_file  = session_folder / FEEDBACK_FILE
 
-        if not attendance_file.exists():
+        # One attendance file per day (normal session = 1 file).
+        files = attendance_files(session_folder)
+        if not files:
             logger.error(f"Attendance missing: {session_id}")
             continue
 
-        # Derive session times from KC bot attendance timestamps
+        # Derive each day's times from KC bot attendance timestamps
         # Also returns pre-processed attendance DataFrame (avoids double-read)
-        result = _derive_session_times(attendance_file, logger)
-        if result is None:
-            logger.error(
-                f"{session_id}: cannot derive session times — skipping."
-            )
+        days = []
+        for att_file in files:
+            result = _derive_session_times(att_file, logger)
+            if result is None:
+                logger.error(
+                    f"{session_id}: cannot derive session times from "
+                    f"{att_file.name} — that day is skipped."
+                )
+                continue
+            days.append(result)
+        if not days:
+            logger.error(f"{session_id}: no usable attendance file — skipping.")
             continue
-        start_dt, end_dt, attendance = result
-        session_dates[session_id] = start_dt  # for consecutive bonus ordering
+        days.sort(key=lambda d: d[0])
 
-        ideal_start   = start_dt + timedelta(minutes=JOIN_BUFFER_MINUTES)
-        ideal_end     = end_dt   - timedelta(minutes=LEAVE_BUFFER_MINUTES)
-        ideal_seconds = max((ideal_end - ideal_start).total_seconds(), 1)
+        start_dt = days[0][0]                  # session date = day 1
+        session_dates[session_id] = start_dt   # for consecutive bonus ordering
+        if len(days) > 1:
+            logger.info(
+                f"[{session_id}] multi-day session: "
+                + ", ".join(d[0].strftime("%d %b") for d in days)
+            )
+
+        # Attendance % = time attended across ALL days / scoring time of ALL days
+        overlap_by_email: dict = {}   # email -> seconds (None = times unreadable)
+        ideal_seconds = 0
+        for day_start, day_end, day_att in days:
+            ideal_start = day_start + timedelta(minutes=JOIN_BUFFER_MINUTES)
+            ideal_end   = day_end   - timedelta(minutes=LEAVE_BUFFER_MINUTES)
+            ideal_seconds += max((ideal_end - ideal_start).total_seconds(), 0)
+            for _, row in day_att.iterrows():
+                email = str(row["Email"]).lower().strip()
+                if email == BOT_EMAIL:
+                    continue
+                overlap_by_email.setdefault(email, None)
+                try:
+                    join_time  = pd.to_datetime(row["First Join"])
+                    leave_time = pd.to_datetime(row["Last Leave"])
+                except (ValueError, TypeError):
+                    continue
+                seconds = max(
+                    0,
+                    (min(leave_time, ideal_end) - max(join_time, ideal_start)).total_seconds(),
+                )
+                overlap_by_email[email] = (overlap_by_email[email] or 0) + seconds
+        ideal_seconds = max(ideal_seconds, 1)
 
         feedback_emails         = set()
         positive_feedback_count = 0
@@ -565,19 +614,20 @@ def process_season(logger) -> pd.DataFrame:
             if e.strip() and e.strip().lower() not in ("nan", "none", "")
         }
 
-        # Determine session type BEFORE attendance loop —
-        # decode-it presenters receive attendance + feedback points too.
+        # Determine session type BEFORE attendance loop.
+        # Decode-it speakers earn attendance + feedback only if
+        # DECODE_SPEAKER_EARNS_ATTENDANCE is True (config/scoring_rules.py);
+        # otherwise they are scored like Tech Tuesday presenters.
         session_type = str(session.get(SESSION_TYPE_COLUMN, "")).strip().lower()
         is_decode_session = (session_type == DECODE_SESSION_TYPE)
+        speakers_earn_attendance = (
+            is_decode_session and DECODE_SPEAKER_EARNS_ATTENDANCE
+        )
 
         attendees = 0
 
-        for _, row in attendance.iterrows():
-            email        = str(row["Email"]).lower().strip()
+        for email, overlap_seconds in overlap_by_email.items():
             display_name = email_to_name.get(email, email)
-
-            if email == BOT_EMAIL:
-                continue
 
             # Warn once per unknown email — helps identify employees missing
             # from employee_master. Row is still processed normally.
@@ -590,19 +640,18 @@ def process_season(logger) -> pd.DataFrame:
                 unknown_emails_warned.add(email)
 
             # Presenter detected via email — direct, canonical, mismatch-proof.
-            # Regular sessions: presenters get a separate presenter-only row,
-            #   so skip attendance/feedback here (avoid double-counting).
-            # Decode-it sessions: presenters ALSO earn attendance + feedback,
-            #   so fall through to the normal calculation below.
+            # Presenters get a separate presenter-only row, so skip
+            #   attendance/feedback here (avoid double-counting) — unless
+            #   speakers_earn_attendance (decode-it + config switch on).
             if email in presenter_emails_this_session:
                 participant_history_rows.append({
                     "Session_Date": start_dt.date(),
                     "Email":        email,
                 })
                 attendees += 1
-                if not is_decode_session:
-                    continue  # Regular: skip — presenter row handles it
-                # Decode-it: fall through to attendance/feedback calc
+                if not speakers_earn_attendance:
+                    continue  # presenter row handles it
+                # Speakers earn attendance: fall through to attendance/feedback calc
                 # (participant_history and attendees already counted above)
             else:
                 # Non-presenter: normal participant tracking
@@ -612,23 +661,11 @@ def process_season(logger) -> pd.DataFrame:
                 })
                 attendees += 1
 
-            # --- Attendance & feedback calculation (both decode-it presenters
-            #     and regular attendees reach here) ---
-            try:
-                join_time  = pd.to_datetime(row["First Join"])
-                leave_time = pd.to_datetime(row["Last Leave"])
-            except (ValueError, TypeError):
-                continue
+            # --- Attendance & feedback calculation ---
+            if overlap_seconds is None:
+                continue  # join/leave times unreadable on every day
 
-            overlap_seconds = max(
-                0,
-                (
-                    min(leave_time, ideal_end) -
-                    max(join_time,  ideal_start)
-                ).total_seconds(),
-            )
-
-            attendance_pct    = round(overlap_seconds / ideal_seconds * 100, 2)
+            attendance_pct    = min(round(overlap_seconds / ideal_seconds * 100, 2), 100)
             attendance_points = get_attendance_points(attendance_pct)
             feedback_points   = FEEDBACK_POINTS if email in feedback_emails else 0
             total_points      = attendance_points + feedback_points
@@ -636,7 +673,7 @@ def process_season(logger) -> pd.DataFrame:
             history_rows.append([
                 session_id, topic, display_name,
                 attendance_pct, attendance_points, feedback_points,
-                0, 0, 0,
+                0, 0, 0, 0,
                 total_points,
             ])
 
@@ -646,8 +683,8 @@ def process_season(logger) -> pd.DataFrame:
         #              + marked as 100% present (display only, no att_pts)
         #   Decode-It: pool of DECODE_PRESENTATION_POOL (100) shared
         #              equally → round(100 / num_presenters) each
-        #              Attendance/feedback already handled above in the
-        #              attendance loop (is_decode_session → no skip).
+        #              Attendance/feedback only if speakers_earn_attendance
+        #              (handled in the attendance loop above).
         #
         # Display name is resolved from employee_master via email — the
         # same canonical key used everywhere else — so the leaderboard
@@ -670,8 +707,8 @@ def process_season(logger) -> pd.DataFrame:
                 str(session["Name"]).strip(),  # fallback if not in employee_master
             )
 
-            if is_decode_session:
-                # Decode-it: presenter row carries ONLY presentation points.
+            if speakers_earn_attendance:
+                # Decode-it (switch on): presenter row carries ONLY presentation points.
                 # Attendance + feedback already in separate row from attendance loop.
                 # Att%=0 here so consecutive bonus logic correctly uses the
                 # attendance row (which has real att_pts) for streak eligibility.
@@ -679,21 +716,60 @@ def process_season(logger) -> pd.DataFrame:
                     session_id, topic, presenter_display,
                     0, 0, 0,
                     pres_points,
-                    0, 0,
+                    0, 0, 0,
                     pres_points,
                 ])
             else:
-                # Regular: presenter row marks 100% present + full pres points.
-                # No separate attendance row exists for regular presenters.
+                # Regular + decode-it (switch off): presenter row marks 100%
+                # present + presentation points. No attendance row exists.
                 history_rows.append([
                     session_id, topic, presenter_display,
                     100, 0, 0,
                     pres_points,
-                    0, 0,
+                    0, 0, 0,
                     pres_points,
                 ])
 
-        duration_minutes = round((end_dt - start_dt).total_seconds() / 60, 2)
+        # ---------------------------------------------------------------
+        # Decode-it activities -> Activity_Points (one row per person/role)
+        #   Open Mic participant : OPEN_MIC_POINTS each
+        #   Quiz 1st position    : QUIZ_WINNER_POINTS
+        # Att_Pts=0 on these rows, so they never affect consecutive-bonus
+        # streaks; attendance + feedback come from the attendance loop.
+        # ---------------------------------------------------------------
+        activities = [
+            (OPEN_MIC_EMAIL_COLUMN,    OPEN_MIC_POINTS,    "Open Mic"),
+            (QUIZ_WINNER_EMAIL_COLUMN, QUIZ_WINNER_POINTS, "Quiz Winner"),
+        ]
+        for column, points, label in activities:
+            emails = _email_list(session.get(column, ""))
+            if not emails:
+                continue
+            if not is_decode_session:
+                logger.warning(
+                    f"[{session_id}] {column} filled on a non decode-it "
+                    f"session - {label} points skipped."
+                )
+                continue
+            for email in emails:
+                if email not in email_to_name:
+                    logger.warning(
+                        f"[{session_id}] {label} email '{email}' not in "
+                        f"employee_master.xlsx - points given under the email."
+                    )
+                history_rows.append([
+                    session_id, f"{topic} ({label})",
+                    email_to_name.get(email, email),
+                    0, 0, 0,
+                    0, 0, 0,
+                    points,
+                    points,
+                ])
+            logger.info(f"[{session_id}] {label}: {len(emails)} x {points} pts")
+
+        duration_minutes = round(
+            sum((d_end - d_start).total_seconds() for d_start, d_end, _ in days) / 60, 2
+        )
         session_summary_rows.append([
             session_id, topic, duration_minutes,
             attendees, feedback_count, positive_feedback_count,
@@ -706,22 +782,15 @@ def process_season(logger) -> pd.DataFrame:
     _append_consecutive_bonus_rows(history_rows, session_dates)
 
     # --- Build DataFrames ---
-    history = pd.DataFrame(
-        history_rows,
-        columns=[
-            "Session_ID", "Topic", "Employee",
-            "Attendance_%", "Attendance_Points", "Feedback_Points",
-            "Presentation_Points", "Volunteer_Points", "Consecutive_Bonus",
-            "Total_Points",
-        ],
-    )
+    history = pd.DataFrame(history_rows, columns=HISTORY_COLUMNS)
 
     leaderboard = (
         history
         .groupby("Employee", as_index=False)
         [[
             "Attendance_Points", "Feedback_Points", "Presentation_Points",
-            "Volunteer_Points", "Consecutive_Bonus", "Total_Points",
+            "Volunteer_Points", "Consecutive_Bonus", "Activity_Points",
+            "Total_Points",
         ]]
         .sum()
         .sort_values("Total_Points", ascending=False)

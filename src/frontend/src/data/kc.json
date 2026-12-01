@@ -14,8 +14,8 @@
       "id": "decode-it",
       "name": "DECODE-iT",
       "eyebrow": "Multi-speaker sessions",
-      "description": "DECODE-iT brings multiple speakers (minimum 4) into one session. Each speaker gets 10 to 15 minutes (maximum 15) to explain their chosen topic as simply and clearly as possible.",
-      "formats": ["Min 4 speakers", "10-15 min per speaker", "Max 15 min each", "Simplify the complex"]
+      "description": "DECODE-iT brings multiple speakers into one session, each explaining their chosen topic as simply and clearly as possible. Sessions can also include an Open Mic group discussion and a quiz.",
+      "formats": ["Multiple speakers", "Simplify the complex", "Open Mic", "Quiz"]
     }
   ],
   "_insights_note": "SAMPLE DATA - replace with real values from the KC scoring pipeline output.",
