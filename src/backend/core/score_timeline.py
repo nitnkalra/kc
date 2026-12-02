@@ -16,7 +16,8 @@ Sheet layout
 Per-session sheet columns
 --------------------------
   Employee | Attendance_Points | Feedback_Points | Presentation_Points
-  Volunteer_Points | Consecutive_Bonus | Session_Total | Cumulative_After_Session
+  Volunteer_Points | Consecutive_Bonus | Activity_Points (Open Mic + Quiz)
+  Session_Total | Cumulative_After_Session
 
   Consecutive_Bonus appears on the second session's sheet because the bonus
   is triggered when the employee completes the pair (i.e. attends session_02).
@@ -27,6 +28,7 @@ Per-session sheet columns
 
 import pandas as pd
 
+from core.attendance import session_start
 from config import (
     ALL_SESSIONS_PATH,
     SEASON,
@@ -45,6 +47,7 @@ POINT_COLS = [
     "Presentation_Points",
     "Volunteer_Points",
     "Consecutive_Bonus",
+    "Activity_Points",
 ]
 
 _ARROW = "\u2192"   # → (used in consecutive-bonus Session_IDs)
@@ -166,24 +169,13 @@ def build_score_timeline(history: pd.DataFrame, logger) -> pd.DataFrame:
         all_sessions["Season"].str.lower() == SEASON.lower()
     ]
 
+    # Multi-day sessions: date = day 1 (earliest bot join across day files)
     date_map: dict = {}
     for _, row in current_sessions.iterrows():
         sid = str(row["Session_ID"]).strip()
-        att_file = SEASON_FOLDER / sid / ATTENDANCE_FILE
-        if not att_file.exists():
-            continue
-        att = pd.read_excel(att_file)
-        att = att.rename(columns=str.strip)
-        att["Email"] = att["Email"].astype(str).str.lower().str.strip()
-        bot = att[att["Email"] == BOT_EMAIL]
-        if bot.empty:
-            continue
-        try:
-            date_map[sid] = pd.to_datetime(
-                bot.iloc[0]["First Join"]
-            ).normalize()
-        except (ValueError, TypeError, KeyError):
-            continue
+        start = session_start(SEASON_FOLDER / sid)
+        if start is not None:
+            date_map[sid] = start.normalize()
 
     # --- Build session_id → session_type map ---
     # If Session_Type column is missing from all_session_details, default to "regular"
@@ -254,6 +246,7 @@ def build_score_timeline(history: pd.DataFrame, logger) -> pd.DataFrame:
         "Presentation_Points",
         "Volunteer_Points",
         "Consecutive_Bonus",
+        "Activity_Points",
         "Session_Total",
         "Cumulative_Total",
     ]]

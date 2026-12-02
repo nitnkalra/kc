@@ -35,6 +35,11 @@ VOLUNTEER_PATH       = SEASON_FOLDER / "kc_volunteer_team.xlsx"
 ATTENDANCE_FILE = "attendance.xlsx"
 FEEDBACK_FILE   = "feedback.xlsx"
 
+# Every file matching this pattern in a session folder is one day of that
+# session. Normal session: just attendance.xlsx. Multi-day decode-it: e.g.
+# attendance_17nov.xlsx + attendance_19nov.xlsx (feedback.xlsx only once).
+ATTENDANCE_FILE_PATTERN = "attendance*.xlsx"
+
 # KC_ROOT level (all-time / cross-season data)
 ALL_SESSIONS_PATH        = KC_ROOT / "all_session_details.xlsx"
 PARTICIPANT_HISTORY_PATH = KC_ROOT / "all_participant_history.xlsx"

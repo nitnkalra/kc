@@ -39,6 +39,22 @@ PRESENTATION_POINTS = 100   # flat pts for presenting a regular session
 DECODE_SESSION_TYPE      = "decode-it"
 DECODE_PRESENTATION_POOL = 100
 
+# Do decode-it speakers ALSO earn attendance + feedback points?
+#   False -> same as Tech Tuesday presenters: presentation points only
+#            (shown as 100% present, no attendance/feedback points).
+#   True  -> old rule: pool share + attendance + feedback.
+# Applies to the whole season on every run.
+DECODE_SPEAKER_EARNS_ATTENDANCE = False
+
+# ===========================================================================
+# DECODE-IT ACTIVITIES  (Open Mic + Quiz -> Activity_Points column)
+# ===========================================================================
+
+# Only for decode-it sessions. Filled in all_session_details.xlsx columns
+# (see config/data_format.py). Attendance + feedback are earned separately.
+OPEN_MIC_POINTS    = 5    # per Open Mic (group discussion) participant
+QUIZ_WINNER_POINTS = 10   # quiz 1st position
+
 # ===========================================================================
 # CONSECUTIVE SESSION BONUS
 # ===========================================================================

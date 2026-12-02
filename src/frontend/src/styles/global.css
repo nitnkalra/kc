@@ -46,15 +46,21 @@
   .eyebrow { @apply mb-3 inline-block text-xs font-semibold uppercase tracking-[0.25em] text-kc-300; }
 }
 
-/* Animated aurora background */
+/* Animated aurora background
+   Perf: soft edges come from a radial-gradient instead of filter: blur(90px)
+   (a 90px blur on 3 full-screen layers was re-rendered every frame).
+   will-change keeps each blob on its own GPU layer, so the animation only
+   moves layers (transform) and never repaints. */
 .aurora { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
 .aurora span {
-  position: absolute; width: 42vmax; height: 42vmax; border-radius: 9999px;
-  filter: blur(90px); opacity: 0.35; animation: drift 22s ease-in-out infinite alternate;
+  position: absolute; width: 60vmax; height: 60vmax; border-radius: 9999px;
+  background: radial-gradient(closest-side, var(--c), transparent);
+  opacity: 0.5; animation: drift 22s ease-in-out infinite alternate;
+  will-change: transform;
 }
-.aurora span:nth-child(1) { background: #6a2cff; top: -12vmax; left: -10vmax; }
-.aurora span:nth-child(2) { background: #b14dff; bottom: -15vmax; right: -10vmax; animation-delay: -7s; }
-.aurora span:nth-child(3) { background: #2f6bff; top: 35%; left: 40%; width: 28vmax; height: 28vmax; opacity: 0.2; animation-delay: -14s; }
+.aurora span:nth-child(1) { --c: #6a2cff; top: -21vmax; left: -19vmax; }
+.aurora span:nth-child(2) { --c: #b14dff; bottom: -24vmax; right: -19vmax; animation-delay: -7s; }
+.aurora span:nth-child(3) { --c: #2f6bff; top: calc(35% - 7vmax); left: calc(40% - 7vmax); width: 42vmax; height: 42vmax; opacity: 0.3; animation-delay: -14s; }
 .grid-overlay {
   position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background-image: linear-gradient(rgb(255 255 255 / 0.04) 1px, transparent 1px),
@@ -64,8 +70,15 @@
 }
 @keyframes drift { to { transform: translate(8vmax, 6vmax) scale(1.15); } }
 
-/* Floating logo */
-.float { animation: float 6s ease-in-out infinite; }
+/* Floating stat bubbles
+   Perf: no backdrop blur on moving elements (it was recomputed every frame);
+   a slightly stronger tint keeps the same glass look. */
+.float { animation: float 6s ease-in-out infinite; will-change: transform; }
+.float.glass {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: linear-gradient(145deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.04));
+}
 @keyframes float { 50% { transform: translateY(-16px) rotate(-2deg); } }
 
 /* Scroll reveal */
@@ -124,6 +137,11 @@
 /* Score bar fill */
 .bar { transform-origin: left; transform: scaleX(0); transition: transform 1.2s cubic-bezier(.2,.8,.2,1); }
 .is-visible .bar { transform: scaleX(1); }
+
+/* Phones / small screens: lighter glass blur = smoother scrolling */
+@media (max-width: 767px) {
+  .glass { -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .aurora span, .float { animation: none; }

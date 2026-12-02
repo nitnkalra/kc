@@ -32,7 +32,10 @@ from config import (
     DECODE_PLACEHOLDER_TOPIC,
     DECODE_PRESENTATION_POOL,
     DECODE_SESSION_TYPE,
+    DECODE_SPEAKER_EARNS_ATTENDANCE,
     FEEDBACK_POINTS,
+    OPEN_MIC_POINTS,
+    QUIZ_WINNER_POINTS,
     KC_ROOT,
     LEADERBOARD_JSON_PATH,
     PRESENTATION_POINTS,
@@ -136,11 +139,11 @@ def _build_sessions(logger) -> list:
             titles = [] if topic.lower() == DECODE_PLACEHOLDER_TOPIC else _split(topic)
             if titles and len(categories) != len(titles):
                 logger.warning(
-                    f"DECODE-iT season {season} {_clean(rec.get('Session_ID'))}: "
+                    f"DECODE-IT season {season} {_clean(rec.get('Session_ID'))}: "
                     f"{len(titles)} topics but {len(categories)} categories"
                 )
             sessions.append({
-                "title": "DECODE-iT",
+                "title": "DECODE-IT",
                 "program": "decode-it",
                 "season": season,
                 "topics": [
@@ -177,6 +180,9 @@ def _build_scoring() -> dict:
         "feedback": FEEDBACK_POINTS,
         "presentation": PRESENTATION_POINTS,
         "decodePool": DECODE_PRESENTATION_POOL,
+        "decodeSpeakerEarnsAttendance": DECODE_SPEAKER_EARNS_ATTENDANCE,
+        "openMic": OPEN_MIC_POINTS,
+        "quizWinner": QUIZ_WINNER_POINTS,
         "consecutiveBonus": CONSECUTIVE_SESSION_BONUS,
     }
 
@@ -216,7 +222,7 @@ def publish_site(logger) -> None:
     logger.info(
         f"Site sessions - all time: {len(sessions)} "
         f"(Tech Tuesdays {sum(s['program'] == 'tech-tuesdays' for s in sessions)}, "
-        f"DECODE-iT {sum(s['program'] == 'decode-it' for s in sessions)}) | "
+        f"DECODE-IT {sum(s['program'] == 'decode-it' for s in sessions)}) | "
         f"season {current}: {len(this_season)}"
     )
 
