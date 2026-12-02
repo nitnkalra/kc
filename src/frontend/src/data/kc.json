@@ -7,15 +7,15 @@
       "id": "tech-tuesdays",
       "name": "Tech Tuesdays",
       "eyebrow": "Deep-dive sessions",
-      "description": "In Tech Tuesdays, a speaker explains a technical topic of their choice in depth. Sessions run in two formats, 30 minutes and 60 minutes, and both include a Q&A.",
-      "formats": ["Single speaker", "30 min format", "60 min format", "Q&A included"]
+      "description": "In Tech Tuesdays, a speaker takes one technical topic and explains it in depth, from core concepts to practical, real-world use. Sessions run for up to 60 minutes, with the speaker choosing the duration based on the topic, and every session ends with a Q&A.",
+      "formats": ["Single speaker", "Deep technical dive", "Up to 60 minutes", "Q&A included"]
     },
     {
       "id": "decode-it",
-      "name": "DECODE-iT",
+      "name": "DECODE-IT",
       "eyebrow": "Multi-speaker sessions",
-      "description": "DECODE-iT brings multiple speakers into one session, each explaining their chosen topic as simply and clearly as possible. Sessions can also include an Open Mic group discussion and a quiz.",
-      "formats": ["Multiple speakers", "Simplify the complex", "Open Mic", "Quiz"]
+      "description": "Speakers from different departments break down related topics in a simple and interesting way, using examples and real-world incidents. The Open Mic is a group discussion on a trending or debatable topic from the theme, where people can discuss different hot topics and questions. The episode ends with a quiz open to everyone, and the winner earns bonus points.",
+      "formats": ["Multiple speakers", "Open Mic discussion", "Quiz"]
     }
   ],
   "_insights_note": "SAMPLE DATA - replace with real values from the KC scoring pipeline output.",

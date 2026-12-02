@@ -40,7 +40,7 @@ const programs = kc.programs.map((p) => {
   };
 });
 
-// Hero circles: all-time topics per category (Tech Tuesdays + DECODE-iT)
+// Hero circles: all-time topics per category (Tech Tuesdays + DECODE-IT)
 const allTime = viewStats(sessions);
 const orbit = allTime.categories.map(([name, value], i, arr) => {
   const a = -Math.PI / 2 + (i * 2 * Math.PI) / arr.length;
@@ -58,17 +58,26 @@ const attBands = scoring.attendanceBands.filter(([, p]) => p > 0);
 const points = [
   { activity: 'Tech Tuesday Presentation', value: `${scoring.presentation}`, icon: '🎤', note: 'flat, per session presented' },
   { activity: 'Attending a Session', value: `up to ${Math.max(...attBands.map(([, p]) => p))}`, icon: '🎧', note: attBands.map(([t, p]) => `≥${t}%: ${p}`).join(' · ') },
-  { activity: 'Providing Feedback', value: `${scoring.feedback}`, icon: '💬', note: 'per session, feedback form submitted' },
+  { activity: 'Providing Feedback', value: `${scoring.feedback}`, icon: '💬', note: 'per session, feedback submitted' },
   { activity: 'Consecutive Session Bonus', value: `${scoring.consecutiveBonus}`, icon: '🔥', note: 'per back-to-back pair of sessions attended' },
-  { activity: 'DECODE-iT Speaker', value: `${scoring.decodePool}`, icon: '🧩', note: 'pool shared equally among all speakers' },
+  { activity: 'DECODE-IT Speaker', value: `${scoring.decodePool}`, icon: '🧩', note: 'pool shared equally among all speakers' },
+  { activity: 'DECODE-IT Open Mic', value: `${scoring.openMic}`, icon: '🗣️', note: 'per participant in Open Mic' },
+  { activity: 'DECODE-IT Quiz Winner', value: `${scoring.quizWinner}`, icon: '🏆', note: '1st position in DECODE-IT session quiz' },
 ];
 
 // Simple points calculator fields
 const calcFields = [
-  { key: 'attended', icon: '🎧', label: 'Sessions attended', hint: 'Include DECODE-iT sessions where you spoke' },
+  {
+    key: 'attended', icon: '🎧', label: 'Sessions attended',
+    hint: scoring.decodeSpeakerEarnsAttendance
+      ? 'Include DECODE-IT sessions where you spoke'
+      : 'Exclude sessions where you spoke - speakers earn speaker points only',
+  },
   { key: 'feedback', icon: '💬', label: 'Feedback forms submitted', hint: `${scoring.feedback} pts each` },
   { key: 'tt', icon: '🎤', label: 'Tech Tuesday talks given', hint: `${scoring.presentation} pts each` },
-  { key: 'decode', icon: '🧩', label: 'DECODE-iT talks given', hint: `${scoring.decodePool} pts shared among speakers` },
+  { key: 'decode', icon: '🧩', label: 'DECODE-IT talks given', hint: `${scoring.decodePool} pts shared among speakers` },
+  { key: 'openmic', icon: '🗣️', label: 'DECODE-IT Open Mics joined', hint: `${scoring.openMic} pts each` },
+  { key: 'quiz', icon: '🏆', label: 'DECODE-IT quizzes won', hint: `${scoring.quizWinner} pts each` },
   { key: 'streak', icon: '🔥', label: 'Back-to-back pairs', hint: '3 sessions in a row = 2 pairs' },
 ];
 const maxScore = board[0]?.score ?? 1;
@@ -92,7 +101,7 @@ const insights = [
 
 const nav = [
   ['Tech Tuesdays', '#tech-tuesdays'],
-  ['DECODE-iT', '#decode-it'],
+  ['DECODE-IT', '#decode-it'],
   ['Leaderboard', '#leaderboard'],
   ['Points', '#points'],
   ['Insights', '#insights'],
@@ -106,7 +115,7 @@ const nav = [
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Knowledge Club | Learn. Share. Grow.</title>
-    <meta name="description" content="Knowledge Club: Tech Tuesdays, DECODE-iT, leaderboard, points and community insights." />
+    <meta name="description" content="Knowledge Club: Tech Tuesdays, DECODE-IT, leaderboard, points and community insights." />
     <meta property="og:title" content="Knowledge Club" />
     <meta property="og:image" content={logo} />
     <link rel="icon" href={logo} />
@@ -153,7 +162,7 @@ const nav = [
           </div>
         </div>
 
-        <!-- Combined topics by domain (Tech Tuesdays + DECODE-iT) -->
+        <!-- Combined topics by domain (Tech Tuesdays + DECODE-IT) -->
         <div class="reveal relative mx-auto aspect-square w-full max-w-lg">
           <div class="absolute inset-[12%] rounded-full bg-kc-600/30 blur-3xl"></div>
           <div class="absolute inset-[6%] rounded-full border border-dashed border-kc-400/30 animate-[spin_50s_linear_infinite]"></div>
@@ -170,7 +179,7 @@ const nav = [
               </div>
             </div>
           ))}
-          <p class="absolute inset-x-0 -bottom-4 text-center text-xs text-slate-500">All-time topics by category · Tech Tuesdays + DECODE-iT</p>
+          <p class="absolute inset-x-0 -bottom-4 text-center text-xs text-slate-500">All-time topics by category · Tech Tuesdays + DECODE-IT</p>
         </div>
       </section>
 
@@ -234,7 +243,7 @@ const nav = [
           <h2 class="section-title">Points <span class="text-gradient">Distribution</span></h2>
           <p class="mx-auto mt-4 max-w-2xl text-slate-400">Points are awarded to encourage active participation and recognize contributions across Knowledge Club activities.</p>
         </div>
-        <div class="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
+        <div class="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {points.map((p) => (
             <article class="reveal glass relative overflow-hidden rounded-2xl p-6 text-center transition hover:-translate-y-1">
               <div class="absolute -top-10 -right-10 h-28 w-28 rounded-full bg-kc-500/20 blur-2xl"></div>
@@ -284,7 +293,7 @@ const nav = [
             <p id="calc-total" class="mt-2 font-display text-6xl font-bold text-white">0</p>
             <p class="text-sm text-kc-200">points</p>
             <dl class="mt-6 space-y-1 text-left text-sm">
-              {[['att', 'Attendance'], ['fb', 'Feedback'], ['pres', 'Presentation'], ['bonus', 'Consecutive bonus']].map(([k, l]) => (
+              {[['att', 'Attendance'], ['fb', 'Feedback'], ['pres', 'Presentation'], ['act', 'Open Mic + Quiz'], ['bonus', 'Consecutive bonus']].map(([k, l]) => (
                 <div class="flex justify-between border-b border-white/10 py-1"><dt class="text-kc-200">{l}</dt><dd class="font-semibold text-white" id={`b-${k}`}>0</dd></div>
               ))}
             </dl>
@@ -409,7 +418,8 @@ const nav = [
       //  - Attendance: band pts per session attended
       //  - Feedback: S.feedback per form (only for sessions attended)
       //  - Tech Tuesday talk: S.presentation flat
-      //  - DECODE-iT talk: round(S.decodePool / speakers)
+      //  - DECODE-IT talk: round(S.decodePool / speakers)
+      //  - DECODE-IT Open Mic: S.openMic each, quiz win: S.quizWinner each
       //  - +S.consecutiveBonus per back-to-back pair of attended sessions
       // ---------------------------------------------------------------
       const S = scoring;
@@ -437,11 +447,12 @@ const nav = [
         const att = attended * Number(lvl.value);
         const fb = feedback * S.feedback;
         const pres = val('tt') * S.presentation + val('decode') * pyRound(S.decodePool / speakers);
+        const act = val('openmic') * S.openMic + val('quiz') * S.quizWinner;
         const bonus = streak * S.consecutiveBonus;
 
         const set = (id: string, v: number) => (document.getElementById(id)!.textContent = v.toLocaleString());
-        set('b-att', att); set('b-fb', fb); set('b-pres', pres); set('b-bonus', bonus);
-        set('calc-total', att + fb + pres + bonus);
+        set('b-att', att); set('b-fb', fb); set('b-pres', pres); set('b-act', act); set('b-bonus', bonus);
+        set('calc-total', att + fb + pres + act + bonus);
       };
 
       calc.addEventListener('click', (e) => {

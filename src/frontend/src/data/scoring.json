@@ -28,5 +28,8 @@
   "feedback": 25,
   "presentation": 100,
   "decodePool": 100,
+  "decodeSpeakerEarnsAttendance": false,
+  "openMic": 5,
+  "quizWinner": 10,
   "consecutiveBonus": 5
 }
