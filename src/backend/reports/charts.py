@@ -32,6 +32,7 @@ from config import (
     SEASON_PARTICIPATION_PNG_PATH,
     SEASON_PARTICIPATION_HBAR_PNG_PATH,
 )
+from core.attendance import session_start
 
 
 # ---------------------------------------------------------------------------
@@ -84,7 +85,7 @@ def _style_axes(ax, fig):
 def _derive_session_dates(all_time: bool = False) -> dict:
     """
     Build {Session_ID: Date} mapping by reading KC bot timestamps from
-    each session's attendance.xlsx.
+    each session's attendance file(s). Multi-day sessions -> day 1.
 
     Args:
         all_time: If True, derive dates for ALL sessions across all seasons.
@@ -105,20 +106,9 @@ def _derive_session_dates(all_time: bool = False) -> dict:
     for _, row in all_sessions.iterrows():
         sid = str(row["Session_ID"]).strip()
         season = str(row["Season"]).strip()
-        season_folder = KC_ROOT / season
-        att_file = season_folder / sid / ATTENDANCE_FILE
-        if not att_file.exists():
-            continue
-        att = pd.read_excel(att_file)
-        att = att.rename(columns=str.strip)
-        att["Email"] = att["Email"].astype(str).str.lower().str.strip()
-        bot = att[att["Email"] == BOT_EMAIL]
-        if bot.empty:
-            continue
-        try:
-            dates[sid] = pd.to_datetime(bot.iloc[0]["First Join"])
-        except (ValueError, TypeError, KeyError):
-            continue
+        start = session_start(KC_ROOT / season / sid)
+        if start is not None:
+            dates[sid] = start
     return dates
 
 

@@ -81,12 +81,13 @@ results = []
 
 # COMMAND ----------
 
-# Check 1: Total_Points = Attendance + Feedback + Presentation (per history row)
-expected_total = (
-    history["Attendance_Points"]
-    + history["Feedback_Points"]
-    + history["Presentation_Points"]
-)
+# DBTITLE 1,Check 1: history row totals
+# Check 1: Total_Points = sum of every point column (per history row)
+POINT_COLUMNS = [
+    "Attendance_Points", "Feedback_Points", "Presentation_Points",
+    "Volunteer_Points", "Consecutive_Bonus", "Activity_Points",
+]
+expected_total = history[[c for c in POINT_COLUMNS if c in history.columns]].sum(axis=1)
 total_mismatch = history[expected_total != history["Total_Points"]].copy()
 total_mismatch["Expected_Total"] = expected_total[expected_total != history["Total_Points"]]
 

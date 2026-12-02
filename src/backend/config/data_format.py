@@ -11,6 +11,12 @@ Excel input files must use. Change here if a source file format changes.
 # If column is missing or value is blank -> defaults to "regular".
 SESSION_TYPE_COLUMN = "Session_Type"
 
+# Decode-it only - comma-separated emails (same style as the Email column).
+# Leave blank when there was no Open Mic / Quiz. Ignored (with a warning)
+# on regular sessions. Columns are optional - missing column = no points.
+OPEN_MIC_EMAIL_COLUMN    = "OpenMic_Email"       # all Open Mic participants
+QUIZ_WINNER_EMAIL_COLUMN = "Quiz_Winner_Email"   # quiz 1st position
+
 # ---------------------------------------------------------------------------
 # kc_volunteer_team.xlsx
 # ---------------------------------------------------------------------------
