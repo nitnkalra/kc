@@ -1,9 +1,4 @@
-import faulthandler
 import sys
-
-# A hard crash (e.g. a native library on an unsupported Python version) ends
-# the process without a Python exception - this prints where it happened.
-faulthandler.enable()
 
 from config import USE_SHAREPOINT
 from config import (
