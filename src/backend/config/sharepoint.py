@@ -1,0 +1,31 @@
+"""
+SharePoint access via Microsoft Graph (Entra app "Knowledge Club Data").
+
+Login = delegated device code flow with YOUR account: first run prints a
+code + link, you sign in once in the browser, the token is cached outside
+the repo (TOKEN_CACHE_PATH). No client secret is used or needed.
+
+Client / tenant IDs are identifiers, not passwords - safe to keep here.
+Never put a client secret or the token cache in git.
+"""
+
+from pathlib import Path
+
+# Entra app registration "Knowledge Club Data" (single tenant)
+CLIENT_ID = "78ba2ff1-329a-4a12-a2c0-2115cbd44757"
+TENANT_ID = "f696f87f-4cec-4617-890c-c901f4d9682c"
+
+# Delegated Microsoft Graph permission granted on the app.
+# (offline_access / openid / profile are added automatically by MSAL.)
+GRAPH_SCOPES = ["Sites.ReadWrite.All"]
+
+# --- Fill these in (from the SharePoint folder URL in your browser) -------
+# Site URL up to the site name, e.g. "https://accenture.sharepoint.com/sites/KnowledgeClub"
+SHAREPOINT_SITE_URL = ""
+# Document library name as shown in SharePoint (usually "Documents" or "Shared Documents")
+SHAREPOINT_LIBRARY = "Documents"
+# KC folder inside the library = same content as local KC_ROOT, e.g. "KC" or "Knowledge Club/Data"
+SHAREPOINT_KC_FOLDER = ""
+
+# Login token cache - in your user profile, NOT in the repo
+TOKEN_CACHE_PATH = Path.home() / ".kc" / "msal_token_cache.json"

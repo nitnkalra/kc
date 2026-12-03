@@ -6,9 +6,11 @@ Reads KC source files and writes JSON into ``src/frontend/src/data/``:
 * ``leaderboard.json`` - current season standings (name, score, lastUpdated)
 * ``last_season.json`` - previous season top 3 (name, score)
 * ``scoring.json``     - point values from config/scoring_rules.py
+* ``insights.json``    - per-session counts for the Insights charts
+                         (attendees, participation %, feedback; no names)
 
-Only names, scores and topics are exported. Emails, attendance and
-feedback data never leave the KC folder.
+Only names, scores, topics and per-session counts are exported. Emails
+and individual attendance / feedback records never leave the KC folder.
 
 Run standalone (from src/backend):  python -m publish.publish_site
 Or from main.py:                    publish_site(logger)
@@ -33,20 +35,27 @@ from config import (
     DECODE_PRESENTATION_POOL,
     DECODE_SESSION_TYPE,
     DECODE_SPEAKER_EARNS_ATTENDANCE,
+    EMPLOYEE_MASTER_PATH,
     FEEDBACK_POINTS,
     OPEN_MIC_POINTS,
     QUIZ_WINNER_POINTS,
     KC_ROOT,
     LEADERBOARD_JSON_PATH,
+    PARTICIPANT_HISTORY_PATH,
+    POSITIVE_RATINGS,
     PRESENTATION_POINTS,
     PUSH_BRANCH,
     REPO_DIR,
     SEASON,
+    SEASON_FOLDER,
+    SESSION_SUMMARY_PATH,
+    SESSION_SUMMARY_SHEET,
     SESSION_TYPE_COLUMN,
     SITE_DATA_DIR,
     WINNERS_COUNT,
 )
 from config.categories import SITE_CATEGORIES, map_category
+from core.attendance import session_start
 
 
 # ---------------------------------------------------------------------------
@@ -187,6 +196,103 @@ def _build_scoring() -> dict:
     }
 
 
+def _int_or_none(value) -> Optional[int]:
+    return None if value is None or pd.isna(value) else int(value)
+
+
+def _build_insights(current: Optional[int], logger) -> dict:
+    """Per-session counts for the site Insights charts (all seasons).
+
+    Sources (per season folder, used only if present):
+      date       - KC bot join in the session attendance file(s) (day 1)
+      attendees  - outputs/Session_Summary.xlsx, else all_participant_history
+      feedback   - outputs/Session_Summary.xlsx (0 responses -> null)
+      headcount  - employee_master.xlsx -> participation % = attendees / headcount
+    Only counts are exported - no names or emails.
+    """
+    summary_rel = SESSION_SUMMARY_PATH.relative_to(SEASON_FOLDER)
+    employees_rel = EMPLOYEE_MASTER_PATH.relative_to(SEASON_FOLDER)
+
+    history_counts: dict = {}
+    if PARTICIPANT_HISTORY_PATH.exists():
+        hist = pd.read_excel(PARTICIPANT_HISTORY_PATH).rename(columns=str.strip)
+        hist["Session_Date"] = pd.to_datetime(hist["Session_Date"], errors="coerce").dt.date
+        history_counts = hist.dropna(subset=["Session_Date"]).groupby("Session_Date")["Email"].nunique().to_dict()
+
+    summaries: dict = {}   # season -> {session_id: row} (None = file missing)
+    headcounts: dict = {}  # season -> int (None = file missing)
+
+    def summary_for(season: str):
+        if season not in summaries:
+            path = KC_ROOT / season / summary_rel
+            summaries[season] = None
+            if path.exists():
+                s = pd.read_excel(path, sheet_name=SESSION_SUMMARY_SHEET)
+                s["Session_ID"] = s["Session_ID"].astype(str).str.strip()
+                summaries[season] = s.set_index("Session_ID").to_dict("index")
+        return summaries[season]
+
+    def headcount_for(season: str):
+        if season not in headcounts:
+            path = KC_ROOT / season / employees_rel
+            headcounts[season] = len(pd.read_excel(path)) if path.exists() else None
+        return headcounts[season]
+
+    df = pd.read_excel(ALL_SESSIONS_PATH).rename(columns=str.strip)
+    rows, no_date, no_summary, no_headcount = [], [], set(), set()
+    for rec in df.to_dict("records"):
+        season, sid = _clean(rec.get("Season")), _clean(rec.get("Session_ID"))
+        if not season or not sid:
+            continue
+        start = session_start(KC_ROOT / season / sid)
+        if start is None:
+            no_date.append(f"{season}/{sid}")
+            continue
+        is_decode = _clean(rec.get(SESSION_TYPE_COLUMN)).lower() == DECODE_SESSION_TYPE
+
+        summary = summary_for(season)
+        row = (summary or {}).get(sid)
+        if summary is None:
+            no_summary.add(season)
+        attendees = _int_or_none(row.get("Attendees")) if row else None
+        if attendees is None:
+            attendees = history_counts.get(start.date())
+        feedback = _int_or_none(row.get("Feedback_Count")) if row else None
+        positive = _int_or_none(row.get("Positive_Feedback_Count")) if row else None
+        if not feedback:          # no feedback form / 0 responses -> not plotted
+            feedback = positive = None
+
+        headcount = headcount_for(season)
+        if not headcount:
+            no_headcount.add(season)
+        rate = round(attendees / headcount * 100, 1) if attendees and headcount else None
+
+        rows.append({
+            "date": start.date().isoformat(),
+            "season": _season_number(season),
+            "program": "decode-it" if is_decode else "tech-tuesdays",
+            "title": "DECODE-IT" if is_decode else _clean(rec.get("Topic")),
+            "attendees": attendees,
+            "participationRate": rate,
+            "feedback": feedback,
+            "positiveFeedback": positive,
+        })
+
+    if no_date:
+        logger.warning(f"Insights: no attendance/KC bot date for {len(no_date)} session(s), not charted: {no_date}")
+    if no_summary:
+        logger.warning(f"Insights: Session_Summary.xlsx missing for {sorted(no_summary)} - feedback not charted for those seasons")
+    if no_headcount:
+        logger.warning(f"Insights: employee_master.xlsx missing for {sorted(no_headcount)} - participation % not charted")
+    logger.info(f"Insights: {len(rows)} session(s) charted")
+
+    return {
+        "currentSeason": current,
+        "positiveRatings": [r.title() for r in POSITIVE_RATINGS],
+        "sessions": sorted(rows, key=lambda r: r["date"]),
+    }
+
+
 def _build_last_season(current: int) -> Optional[dict]:
     """Top 3 from the previous season's leaderboard.json, if available."""
     relative = LEADERBOARD_JSON_PATH.relative_to(KC_ROOT / SEASON)
@@ -225,6 +331,8 @@ def publish_site(logger) -> None:
         f"DECODE-IT {sum(s['program'] == 'decode-it' for s in sessions)}) | "
         f"season {current}: {len(this_season)}"
     )
+
+    _write("insights.json", _build_insights(current, logger), logger)
 
     standings = _read_standings(LEADERBOARD_JSON_PATH)
     if standings is None:
