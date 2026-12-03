@@ -20,8 +20,8 @@ TENANT_ID = "f696f87f-4cec-4617-890c-c901f4d9682c"
 GRAPH_SCOPES = ["Sites.ReadWrite.All"]
 
 # --- Fill these in (from the SharePoint folder URL in your browser) -------
-# Site URL up to the site name, e.g. "https://accenture.sharepoint.com/sites/KnowledgeClub"
-SHAREPOINT_SITE_URL = ""
+# Site URL up to the site name (share links "/:x:/s/<name>/..." = "/sites/<name>")
+SHAREPOINT_SITE_URL = "https://inxiteoutprivatelimited.sharepoint.com/sites/KnowledgeClub"
 # Document library name as shown in SharePoint (usually "Documents" or "Shared Documents")
 SHAREPOINT_LIBRARY = "Documents"
 # KC folder inside the library = same content as local KC_ROOT, e.g. "KC" or "Knowledge Club/Data"
