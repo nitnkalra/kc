@@ -27,5 +27,8 @@ SHAREPOINT_LIBRARY = "Documents"
 # KC folder inside the library = same content as local KC_ROOT, browser URL .../sites/KnowledgeClub/kc/
 SHAREPOINT_KC_FOLDER = "kc"
 
-# Login token cache - in your user profile, NOT in the repo
+# Login token cache + sync manifest - in your user profile, NOT in the repo.
+# The manifest tracks which SharePoint files were downloaded, so the next run
+# only downloads new / changed files.
 TOKEN_CACHE_PATH = Path.home() / ".kc" / "msal_token_cache.json"
+MANIFEST_PATH    = Path.home() / ".kc" / "sync_manifest.json"
