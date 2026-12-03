@@ -59,8 +59,7 @@ def to_ist(iso) -> str:
 
 
 def _say(logger, msg: str, level: str = "info") -> None:
-    """Console + log file (the log file alone is invisible while running)."""
-    print(msg, flush=True)
+    """Log file + console (the kc logger has both handlers)."""
     getattr(logger, level)(msg)
 
 

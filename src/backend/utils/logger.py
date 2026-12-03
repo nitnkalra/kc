@@ -1,4 +1,5 @@
 import logging
+import sys
 
 from config import LOG_DIR
 
@@ -9,7 +10,8 @@ _LOG_FILE = _LOG_DIR / "kc_leaderboard.log"
 
 def get_logger() -> logging.Logger:
     """
-    Return the 'kc' logger, creating file handler on first call.
+    Return the 'kc' logger, creating file + console handlers on first call.
+    Console shows progress and errors (with traceback) while running.
     Log directory is resolved relative to the backend (src/backend/logs/),
     so the log lands in the same place regardless of cwd.
     """
@@ -28,5 +30,9 @@ def get_logger() -> logging.Logger:
     handler = logging.FileHandler(_LOG_FILE, encoding="utf-8")
     handler.setFormatter(formatter)
     logger.addHandler(handler)
+
+    console = logging.StreamHandler(sys.stdout)
+    console.setFormatter(logging.Formatter("%(levelname)s | %(message)s"))
+    logger.addHandler(console)
 
     return logger
