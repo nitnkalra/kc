@@ -4,5 +4,226 @@
     "Excellent",
     "Very Good"
   ],
-  "sessions": []
+  "sessions": [
+    {
+      "date": "2026-06-09",
+      "season": 5,
+      "program": "tech-tuesdays",
+      "title": "Databricks Unity Catalog for Modern Data Governance",
+      "attendees": 40,
+      "participationRate": 39.2,
+      "feedback": 16,
+      "positiveFeedback": 9
+    },
+    {
+      "date": "2026-06-23",
+      "season": 5,
+      "program": "tech-tuesdays",
+      "title": "How to Deploy Azure Data Factory using CICD from DEV to UAT",
+      "attendees": 37,
+      "participationRate": 36.3,
+      "feedback": 17,
+      "positiveFeedback": 17
+    },
+    {
+      "date": "2026-06-30",
+      "season": 5,
+      "program": "tech-tuesdays",
+      "title": "Beyond ChatGPT - AI Agents That Actually Get Things Done",
+      "attendees": 42,
+      "participationRate": 41.2,
+      "feedback": 24,
+      "positiveFeedback": 20
+    },
+    {
+      "date": "2026-07-07",
+      "season": 5,
+      "program": "decode-it",
+      "title": "DECODE-IT",
+      "attendees": 55,
+      "participationRate": 53.9,
+      "feedback": 15,
+      "positiveFeedback": 13
+    },
+    {
+      "date": "2026-07-14",
+      "season": 5,
+      "program": "tech-tuesdays",
+      "title": "Delta Live Tables and its real time uses",
+      "attendees": 35,
+      "participationRate": 34.3,
+      "feedback": 21,
+      "positiveFeedback": 21
+    },
+    {
+      "date": "2026-07-21",
+      "season": 5,
+      "program": "tech-tuesdays",
+      "title": "Databricks Apps – Building Secure Data & AI Applications Inside Databricks",
+      "attendees": 34,
+      "participationRate": 33.3,
+      "feedback": 26,
+      "positiveFeedback": 5
+    },
+    {
+      "date": "2026-07-28",
+      "season": 5,
+      "program": "tech-tuesdays",
+      "title": "Fundamentals of Microsoft Power Apps",
+      "attendees": 37,
+      "participationRate": 36.3,
+      "feedback": 24,
+      "positiveFeedback": 8
+    },
+    {
+      "date": "2026-08-04",
+      "season": 5,
+      "program": "tech-tuesdays",
+      "title": "LlamaIndex Retrievers Deep Dive - Building Better RAG",
+      "attendees": 40,
+      "participationRate": 39.2,
+      "feedback": 19,
+      "positiveFeedback": 5
+    },
+    {
+      "date": "2026-08-11",
+      "season": 5,
+      "program": "tech-tuesdays",
+      "title": "Microsoft Fabric Eventstream & Eventhouse",
+      "attendees": 36,
+      "participationRate": 35.3,
+      "feedback": 28,
+      "positiveFeedback": 16
+    },
+    {
+      "date": "2026-08-18",
+      "season": 5,
+      "program": "tech-tuesdays",
+      "title": "How to Debug PySpark Like a Pro",
+      "attendees": 34,
+      "participationRate": 33.3,
+      "feedback": 19,
+      "positiveFeedback": 14
+    },
+    {
+      "date": "2026-08-25",
+      "season": 5,
+      "program": "tech-tuesdays",
+      "title": "Model Context Protocol-MCP",
+      "attendees": 32,
+      "participationRate": 31.4,
+      "feedback": 21,
+      "positiveFeedback": 10
+    },
+    {
+      "date": "2026-09-01",
+      "season": 5,
+      "program": "tech-tuesdays",
+      "title": "AI Evaluation - How to Evaluate AI Agents",
+      "attendees": 37,
+      "participationRate": 36.3,
+      "feedback": 25,
+      "positiveFeedback": 10
+    },
+    {
+      "date": "2026-09-08",
+      "season": 5,
+      "program": "tech-tuesdays",
+      "title": "Databricks Unity Catalog Migration",
+      "attendees": 33,
+      "participationRate": 32.4,
+      "feedback": 19,
+      "positiveFeedback": 15
+    },
+    {
+      "date": "2026-09-17",
+      "season": 5,
+      "program": "tech-tuesdays",
+      "title": "OpenFGA for Fine-Grained Authorization in Modern Applications",
+      "attendees": 30,
+      "participationRate": 29.4,
+      "feedback": 14,
+      "positiveFeedback": 10
+    },
+    {
+      "date": "2026-09-22",
+      "season": 5,
+      "program": "tech-tuesdays",
+      "title": "Databricks Data Layout Optimization: Partitioning vs Z-Ordering vs Liquid Clustering",
+      "attendees": 39,
+      "participationRate": 38.2,
+      "feedback": 21,
+      "positiveFeedback": 13
+    },
+    {
+      "date": "2026-09-29",
+      "season": 5,
+      "program": "decode-it",
+      "title": "DECODE-IT",
+      "attendees": 36,
+      "participationRate": 35.3,
+      "feedback": 21,
+      "positiveFeedback": 19
+    },
+    {
+      "date": "2026-10-27",
+      "season": 6,
+      "program": "tech-tuesdays",
+      "title": "Idempotency in Data Engineering: The Secret to Safe Reprocessing",
+      "attendees": 26,
+      "participationRate": 25.7,
+      "feedback": 12,
+      "positiveFeedback": 7
+    },
+    {
+      "date": "2026-11-03",
+      "season": 6,
+      "program": "tech-tuesdays",
+      "title": "Watermarking LLM generated text",
+      "attendees": 27,
+      "participationRate": 26.7,
+      "feedback": 12,
+      "positiveFeedback": 6
+    },
+    {
+      "date": "2026-11-10",
+      "season": 6,
+      "program": "tech-tuesdays",
+      "title": "Inside Databricks SQL: Decode, Diagnose & Optimize",
+      "attendees": 20,
+      "participationRate": 19.8,
+      "feedback": 12,
+      "positiveFeedback": 9
+    },
+    {
+      "date": "2026-11-17",
+      "season": 6,
+      "program": "decode-it",
+      "title": "DECODE-IT",
+      "attendees": 46,
+      "participationRate": 45.5,
+      "feedback": 13,
+      "positiveFeedback": 12
+    },
+    {
+      "date": "2026-11-24",
+      "season": 6,
+      "program": "tech-tuesdays",
+      "title": "Modern Data Engineering Platforms: Snowflake-dbt and Databricks - When to Use What?",
+      "attendees": 28,
+      "participationRate": 27.7,
+      "feedback": 16,
+      "positiveFeedback": 12
+    },
+    {
+      "date": "2026-12-01",
+      "season": 6,
+      "program": "tech-tuesdays",
+      "title": "Declarative Automation Bundles-Databricks",
+      "attendees": 33,
+      "participationRate": 32.7,
+      "feedback": 22,
+      "positiveFeedback": 20
+    }
+  ]
 }
