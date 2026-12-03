@@ -24,8 +24,8 @@ GRAPH_SCOPES = ["Sites.ReadWrite.All"]
 SHAREPOINT_SITE_URL = "https://inxiteoutprivatelimited.sharepoint.com/sites/KnowledgeClub"
 # Document library name as shown in SharePoint (usually "Documents" or "Shared Documents")
 SHAREPOINT_LIBRARY = "Documents"
-# KC folder inside the library = same content as local KC_ROOT, e.g. "KC" or "Knowledge Club/Data"
-SHAREPOINT_KC_FOLDER = ""
+# KC folder inside the library = same content as local KC_ROOT, browser URL .../sites/KnowledgeClub/kc/
+SHAREPOINT_KC_FOLDER = "kc"
 
 # Login token cache - in your user profile, NOT in the repo
 TOKEN_CACHE_PATH = Path.home() / ".kc" / "msal_token_cache.json"
