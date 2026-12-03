@@ -33,8 +33,8 @@ from config.sharepoint import (  # noqa: E402
 GRAPH = "https://graph.microsoft.com/v1.0"
 
 
-def get_token() -> str:
-    """Delegated token for the signed-in user (cached, device code on first run)."""
+def get_token() -> tuple:
+    """(access_token, signed-in username) - cached, device code on first run."""
     cache = msal.SerializableTokenCache()
     if TOKEN_CACHE_PATH.exists():
         cache.deserialize(TOKEN_CACHE_PATH.read_text(encoding="utf-8"))
@@ -63,7 +63,10 @@ def get_token() -> str:
     if cache.has_state_changed:
         TOKEN_CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
         TOKEN_CACHE_PATH.write_text(cache.serialize(), encoding="utf-8")
-    return result["access_token"]
+    user = (result.get("id_token_claims") or {}).get("preferred_username") or (
+        accounts[0].get("username") if accounts else "?"
+    )
+    return result["access_token"], user
 
 
 def graph_get(token: str, url: str) -> dict:
@@ -100,9 +103,8 @@ def main() -> None:
     if not args.site:
         sys.exit("Set SHAREPOINT_SITE_URL in config/sharepoint.py or pass --site.")
 
-    token = get_token()
-    me = graph_get(token, f"{GRAPH}/me?$select=displayName,mail")
-    print(f"Signed in as: {me.get('displayName')} ({me.get('mail')})")
+    token, user = get_token()     # name comes from the login itself - no User.Read call needed
+    print(f"Signed in as: {user}")
 
     site = graph_get(token, f"{GRAPH}/sites/{site_api_path(args.site)}?$select=id,displayName,webUrl")
     print(f"Site: {site['displayName']}  {site['webUrl']}")
