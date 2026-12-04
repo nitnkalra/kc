@@ -134,6 +134,17 @@
 }
 .calc-btn:hover { background: var(--color-kc-500); }
 
+/* Header scroll-spy: active section link (unlayered so it beats text-white/70) */
+.nav-link { position: relative; }
+.nav-link::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 2px; border-radius: 9999px;
+  background: linear-gradient(90deg, var(--color-kc-300), #ff8ad8);
+  transform: scaleX(0); transition: transform 0.25s ease;
+}
+.nav-link.is-active { color: #fff; }
+.nav-link.is-active::after { transform: scaleX(1); }
+.nav-link-m.is-active { color: #fff; background: rgb(124 77 255 / 0.2); }
+
 /* Score bar fill */
 .bar { transform-origin: left; transform: scaleX(0); transition: transform 1.2s cubic-bezier(.2,.8,.2,1); }
 .is-visible .bar { transform: scaleX(1); }
