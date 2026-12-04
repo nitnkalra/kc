@@ -291,7 +291,10 @@ const nav = [
               ))}
             </div>
           </div>
-          <div class="flex flex-col justify-center rounded-2xl bg-gradient-to-br from-kc-500 to-kc-700 p-8 text-center lg:self-start">
+          <div class="score-card relative isolate flex flex-col justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-kc-500 to-kc-700 p-8 text-center lg:self-center">
+            <span class="pointer-events-none absolute -top-16 -right-16 -z-10 h-44 w-44 rounded-full bg-fuchsia-400/30 blur-3xl" aria-hidden="true"></span>
+            <span class="pointer-events-none absolute -bottom-20 -left-16 -z-10 h-48 w-48 rounded-full bg-white/10 blur-3xl" aria-hidden="true"></span>
+            <span class="pointer-events-none absolute right-4 top-4 text-2xl opacity-80" aria-hidden="true">✨</span>
             <p class="text-xs font-semibold uppercase tracking-widest text-kc-200">Estimated score</p>
             <p id="calc-total" class="mt-2 font-display text-6xl font-bold text-white">0</p>
             <p class="text-sm text-kc-200">points</p>
@@ -550,7 +553,15 @@ const nav = [
 
         const set = (id: string, v: number) => (document.getElementById(id)!.textContent = v.toLocaleString());
         set('b-att', att); set('b-fb', fb); set('b-pres', pres); set('b-act', act); set('b-bonus', bonus);
+        const totalEl = document.getElementById('calc-total')!;
+        const prev = totalEl.textContent;
         set('calc-total', att + fb + pres + act + bonus);
+        // Little "pop" whenever the score changes
+        if (prev !== totalEl.textContent) {
+          totalEl.classList.remove('score-bump');
+          void totalEl.offsetWidth; // restart the animation
+          totalEl.classList.add('score-bump');
+        }
       };
 
       calc.addEventListener('click', (e) => {

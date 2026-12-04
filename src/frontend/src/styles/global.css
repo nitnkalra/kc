@@ -134,6 +134,16 @@
 }
 .calc-btn:hover { background: var(--color-kc-500); }
 
+/* Estimated score card: soft glow + pop when the score changes */
+.score-card {
+  box-shadow: 0 25px 60px -20px rgb(124 77 255 / 0.85), inset 0 1px 0 rgb(255 255 255 / 0.25);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.score-card:hover { transform: translateY(-4px); box-shadow: 0 32px 70px -20px rgb(124 77 255 / 1), inset 0 1px 0 rgb(255 255 255 / 0.3); }
+.score-bump { display: inline-block; animation: score-bump 0.35s ease; }
+@keyframes score-bump { 40% { transform: scale(1.15); text-shadow: 0 0 24px rgb(255 255 255 / 0.6); } }
+@media (prefers-reduced-motion: reduce) { .score-bump { animation: none; } .score-card:hover { transform: none; } }
+
 /* Header scroll-spy: active section link (unlayered so it beats text-white/70) */
 .nav-link { position: relative; }
 .nav-link::after {
