@@ -55,14 +55,49 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
+Use Python 3.10 - 3.12 for the venv (e.g. `py -3.12 -m venv venv`). Newer Python
+versions have no ready-made `pandas==2.2.3` package and `pip install` hangs
+building it from source.
+
 ## Update config/settings.py
 
 Set:
 
-- `KC_ROOT` — absolute path to the KC data folder (season folders + `all_session_details.xlsx`) on this machine
 - `SEASON` — active season sub-folder name (e.g. `"season_6"`)
+- `USE_SHAREPOINT` — `True` (default): data comes from SharePoint, see below.
+  `False`: data is read from the local folder in `KC_ROOT`.
 
-> `KC_ROOT` only needs updating when moving to a new machine or sharing with someone else.
+## SharePoint data (USE_SHAREPOINT = True)
+
+The KC data lives on SharePoint: site **KnowledgeClub**, library **Documents**,
+folder **kc** (`config/sharepoint.py`). `python main.py` does this:
+
+1. **Pull** - downloads `kc/` into a local cache `~/.kc/data/` (= `KC_ROOT`).
+   Only new / changed files are downloaded; files deleted on SharePoint are
+   removed from the cache. Excel lock files (`~$...`) are skipped.
+2. **Run** - the normal pipeline on the cache.
+3. **Push** - uploads only what the pipeline writes: the current season's
+   `outputs/` folder and `all_participant_history.xlsx`. Only changed files.
+
+Rules:
+
+- Edit input files (attendance, feedback, `all_session_details.xlsx`, ...) **on
+  SharePoint**, not in `~/.kc/data/` - the next pull overwrites local edits.
+  Input files are never uploaded or deleted on SharePoint.
+- If someone changed an output on SharePoint after your pull, push skips that
+  file and stops with a message - run the pipeline again.
+- Run the pipeline from one machine at a time.
+- All SharePoint times in the console / log are shown in IST.
+
+First run on a machine: a link + code is printed - open
+`https://microsoft.com/devicelogin`, enter the code and sign in with your KC
+SharePoint account. The login is cached in `~/.kc/msal_token_cache.json`
+(never commit it); later runs do not ask again. No client secret is used.
+To sign in as someone else, delete that file.
+
+Entra app "Knowledge Club Data": delegated Microsoft Graph permission
+`Sites.ReadWrite.All` (admin consent) + Authentication -> "Allow public client
+flows" = Yes.
 
 ## Run
 

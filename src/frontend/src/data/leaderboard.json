@@ -1,113 +1,181 @@
 {
   "title": "Season Standings",
-  "lastUpdated": "25 November 2026",
+  "lastUpdated": "4 December 2026",
   "data": [
     {
-      "name": "Samarpita Hazra",
-      "score": 170
+      "name": "Akhil Jangam",
+      "score": 315
     },
     {
       "name": "Maitrayee Majumdar",
-      "score": 160
+      "score": 300
     },
     {
-      "name": "Suthakaran Venkatachalapathi",
-      "score": 160
-    },
-    {
-      "name": "Nayan Sarkar",
-      "score": 145
-    },
-    {
-      "name": "Saurabh Suresh More",
-      "score": 145
-    },
-    {
-      "name": "Sujit Kumar Mishra",
-      "score": 135
-    },
-    {
-      "name": "Akhil Jangam",
-      "score": 110
-    },
-    {
-      "name": "Dhanwantari Rokade",
-      "score": 100
-    },
-    {
-      "name": "Swagata Banerjee",
-      "score": 90
+      "name": "Samarpita Hazra",
+      "score": 290
     },
     {
       "name": "Shyam Patel",
-      "score": 80
+      "score": 225
     },
     {
-      "name": "Jit Talukdar",
-      "score": 75
+      "name": "Saurabh Suresh More",
+      "score": 220
     },
     {
-      "name": "Saurabh Singh",
-      "score": 75
+      "name": "Suthakaran Venkatachalapathi",
+      "score": 220
+    },
+    {
+      "name": "Nayan Sarkar",
+      "score": 200
+    },
+    {
+      "name": "Sujit Kumar Mishra",
+      "score": 195
     },
     {
       "name": "Vinay Kumar",
-      "score": 70
+      "score": 180
     },
     {
-      "name": "Sayantani Chatterjee",
-      "score": 70
-    },
-    {
-      "name": "Vidwan Reddy Morangapally",
-      "score": 70
-    },
-    {
-      "name": "Shubham Shivaji Naikanavare",
-      "score": 70
-    },
-    {
-      "name": "Cynthia Philomine N",
-      "score": 60
-    },
-    {
-      "name": "Sanket Dattatraya Pimpalgaonkar",
-      "score": 55
-    },
-    {
-      "name": "Gnanaprakash Ganitala",
-      "score": 55
-    },
-    {
-      "name": "Kalyani C Shahapur",
-      "score": 50
+      "name": "Saurabh Singh",
+      "score": 180
     },
     {
       "name": "Smruti Anuragini",
-      "score": 50
+      "score": 175
     },
     {
-      "name": "Vashishth Divyangkumar Raval",
-      "score": 50
+      "name": "Dhanwantari Rokade",
+      "score": 155
     },
     {
-      "name": "Shreya Sarkar",
-      "score": 50
+      "name": "Aditi Ashish Baheti",
+      "score": 155
     },
     {
-      "name": "Satyapriya Ghosh",
-      "score": 50
+      "name": "Cynthia Philomine N",
+      "score": 150
     },
     {
-      "name": "Nitin Kalra",
-      "score": 50
-    },
-    {
-      "name": "Anubhab Joardar",
-      "score": 50
+      "name": "Sayantani Chatterjee",
+      "score": 140
     },
     {
       "name": "Waquar Ahmed Khan",
+      "score": 140
+    },
+    {
+      "name": "Nitin Kalra",
+      "score": 130
+    },
+    {
+      "name": "Shubham Shivaji Naikanavare",
+      "score": 125
+    },
+    {
+      "name": "Swagata Banerjee",
+      "score": 125
+    },
+    {
+      "name": "Satyapriya Ghosh",
+      "score": 120
+    },
+    {
+      "name": "Milan Naik",
+      "score": 115
+    },
+    {
+      "name": "Omkar Virbhadra Venkatpurwar",
+      "score": 105
+    },
+    {
+      "name": "Vidwan Reddy Morangapally",
+      "score": 100
+    },
+    {
+      "name": "Shaikshavali Divaan",
+      "score": 100
+    },
+    {
+      "name": "Jit Talukdar",
+      "score": 95
+    },
+    {
+      "name": "Gnanaprakash Ganitala",
+      "score": 90
+    },
+    {
+      "name": "Kalyani C Shahapur",
+      "score": 85
+    },
+    {
+      "name": "Shreya Sarkar",
+      "score": 75
+    },
+    {
+      "name": "Anubhab Joardar",
+      "score": 70
+    },
+    {
+      "name": "Himanshu Pegu",
+      "score": 70
+    },
+    {
+      "name": "Pradeep Chandrakant Dhanawade",
+      "score": 70
+    },
+    {
+      "name": "Sanket Dattatraya Pimpalgaonkar",
+      "score": 65
+    },
+    {
+      "name": "shreyansh.kesharwani@inxiteout.ai",
+      "score": 60
+    },
+    {
+      "name": "udaysing.bahure@inxiteout.ai",
+      "score": 60
+    },
+    {
+      "name": "Nitish Sikder",
+      "score": 55
+    },
+    {
+      "name": "Vashishth Divyangkumar Raval",
+      "score": 55
+    },
+    {
+      "name": "Nikhil Satya Sai Nukala",
+      "score": 50
+    },
+    {
+      "name": "Gavesh Kumar Sahu",
+      "score": 50
+    },
+    {
+      "name": "rohini.mandireddy@inxiteout.ai",
+      "score": 50
+    },
+    {
+      "name": "Satish Raghunath Walde",
+      "score": 50
+    },
+    {
+      "name": "amrut.dhalsamant@inxiteout.ai",
+      "score": 50
+    },
+    {
+      "name": "suresh.megajolla@inxiteout.ai",
+      "score": 50
+    },
+    {
+      "name": "Sumit Rameshbhai Tagadiya",
+      "score": 50
+    },
+    {
+      "name": "Sushant Navnath Mhaske",
       "score": 45
     },
     {
@@ -115,31 +183,39 @@
       "score": 45
     },
     {
-      "name": "Pradeep Chandrakant Dhanawade",
-      "score": 45
-    },
-    {
-      "name": "Aditi Ashish Baheti",
-      "score": 35
-    },
-    {
-      "name": "Shaikshavali Divaan",
-      "score": 30
+      "name": "Pragya Kumari",
+      "score": 40
     },
     {
       "name": "Amber Vashistha",
+      "score": 40
+    },
+    {
+      "name": "Rahul Ezhutachan",
+      "score": 40
+    },
+    {
+      "name": "Satyam Sharma",
+      "score": 40
+    },
+    {
+      "name": "Tezi Sourya",
+      "score": 35
+    },
+    {
+      "name": "Shahid Nawaz Haider",
       "score": 30
     },
     {
-      "name": "Omkar Virbhadra Venkatpurwar",
+      "name": "balireddy.kumar@inxiteout.ai",
       "score": 25
     },
     {
-      "name": "Pragya Kumari",
+      "name": "Suhas S",
       "score": 25
     },
     {
-      "name": "Gavesh Kumar Sahu",
+      "name": "Kavya Madhuri Pasumarthy",
       "score": 25
     },
     {
@@ -147,23 +223,55 @@
       "score": 25
     },
     {
-      "name": "Shahid Nawaz Haider",
+      "name": "Kishore A",
       "score": 25
     },
     {
-      "name": "Tezi Sourya",
-      "score": 20
+      "name": "Mahesh K R",
+      "score": 15
+    },
+    {
+      "name": "Mohammed Mustafa T Z",
+      "score": 15
+    },
+    {
+      "name": "Avinash Kumar Sinha",
+      "score": 15
     },
     {
       "name": "Prakhar Gupta",
       "score": 15
     },
     {
+      "name": "Heena Bawa",
+      "score": 10
+    },
+    {
       "name": "Ananya Lahiri",
       "score": 10
     },
     {
-      "name": "Nitish Sikder",
+      "name": "Akash Sirumalla",
+      "score": 5
+    },
+    {
+      "name": "Aniket Rajesh Vhanoli",
+      "score": 5
+    },
+    {
+      "name": "Irfan Mohammed",
+      "score": 5
+    },
+    {
+      "name": "Nadeem Syed",
+      "score": 5
+    },
+    {
+      "name": "Neha Siby",
+      "score": 5
+    },
+    {
+      "name": "Varun Raja",
       "score": 5
     },
     {
@@ -171,11 +279,11 @@
       "score": 0
     },
     {
-      "name": "Nadeem Syed",
+      "name": "Navya Kaithoju",
       "score": 0
     },
     {
-      "name": "Milan Naik",
+      "name": "Sanket Anil Shirode",
       "score": 0
     }
   ]

@@ -311,6 +311,41 @@
       "program": "tech-tuesdays",
       "season": 6,
       "category": "Data Engineering"
+    },
+    {
+      "title": "DECODE-IT",
+      "program": "decode-it",
+      "season": 6,
+      "topics": [
+        {
+          "title": "Securing Applications Through VAPT",
+          "category": "Software Engineering & QA"
+        },
+        {
+          "title": "Understanding Common Web Application Vulnerabilities – SQL Injection XSS and Authentication Flaws",
+          "category": "Data Science & AI"
+        },
+        {
+          "title": "Deepfakes and AI-Generated Content in Identity Theft and Cyber Fraud",
+          "category": "Data Engineering"
+        },
+        {
+          "title": "Are Your Data Pipelines Really Secure?",
+          "category": "Data Engineering"
+        }
+      ]
+    },
+    {
+      "title": "Modern Data Engineering Platforms: Snowflake-dbt and Databricks - When to Use What?",
+      "program": "tech-tuesdays",
+      "season": 6,
+      "category": "Data Engineering"
+    },
+    {
+      "title": "Declarative Automation Bundles-Databricks",
+      "program": "tech-tuesdays",
+      "season": 6,
+      "category": "Data Engineering"
     }
   ]
 }

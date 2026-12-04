@@ -1,5 +1,6 @@
 import sys
 
+from config import USE_SHAREPOINT
 from config import (
     LEADERBOARD_PNG_PATH,
     FEEDBACK_TREND_PNG_PATH,
@@ -33,6 +34,11 @@ def main():
     logger.info("Process started")
 
     try:
+
+        # 0. SharePoint pull — download KC data from SharePoint (skipped when USE_SHAREPOINT = False)
+        if USE_SHAREPOINT:
+            from utils.sharepoint_sync import pull
+            pull(logger)
 
         # 1. Core processing — scores, leaderboard, session summary
         #    Returns history DataFrame directly (no intermediate file)
@@ -70,6 +76,11 @@ def main():
 
         # 5. Website data — public-safe JSON into src/frontend/src/data/
         publish_site(logger)
+
+        # 6. SharePoint push — upload outputs back to SharePoint
+        if USE_SHAREPOINT:
+            from utils.sharepoint_sync import push
+            push(logger)
 
         logger.info("Process completed successfully")
 

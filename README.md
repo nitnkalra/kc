@@ -16,7 +16,8 @@ kc/
 
 | What | Where (only here) |
 | --- | --- |
-| KC_ROOT, SEASON, theme | `src/backend/config/settings.py` |
+| SEASON, USE_SHAREPOINT, KC_ROOT, theme | `src/backend/config/settings.py` |
+| SharePoint site / library / folder, Entra app IDs | `src/backend/config/sharepoint.py` |
 | Point values (pipeline + website) | `src/backend/config/scoring_rules.py` |
 | Python package versions | `src/backend/requirements.txt` |
 | Node version + website package versions | `src/frontend/package.json` (lock file generated from it) |
