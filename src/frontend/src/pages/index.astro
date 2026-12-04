@@ -135,8 +135,9 @@ const nav = [
     <header id="nav" class="fixed inset-x-0 top-0 z-50 transition-all duration-300">
       <nav class="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
         <a href={base} aria-label="Knowledge Club home"><img src={logo} alt="Knowledge Club" class="h-8 w-auto md:h-9" /></a>
-        <ul class="hidden items-center gap-7 text-sm font-medium lg:flex">
-          {nav.map(([l, h]) => <li><a href={h} data-nav class="nav-link text-white/70 transition hover:text-white">{l}</a></li>)}
+        <ul id="nav-list" class="relative hidden items-center gap-1 text-sm font-medium lg:flex">
+          <span id="nav-pill" class="nav-pill" aria-hidden="true"></span>
+          {nav.map(([l, h]) => <li><a href={h} data-nav class="nav-link rounded-full px-3.5 py-1.5 text-white/70 transition hover:text-white">{l}</a></li>)}
         </ul>
         <button id="menu-btn" class="lg:hidden text-white text-2xl" aria-label="Open menu">☰</button>
       </nav>
@@ -646,9 +647,40 @@ const nav = [
           a.classList.toggle('is-active', on);
           if (on) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
         });
+        movePill(active);
+      };
+
+      // Sliding pill: one glass pill that glides behind the active desktop link
+      const navList = document.getElementById('nav-list')!;
+      const pill = document.getElementById('nav-pill')!;
+      let pillShown = false;
+      const movePill = (id: string) => {
+        const link = navList.querySelector<HTMLAnchorElement>(`a[href="#${id}"]`);
+        if (!id || !link || !navList.offsetWidth) {
+          pill.classList.remove('is-on');
+          pillShown = false;
+          return;
+        }
+        const place = () => {
+          pill.style.width = `${link.offsetWidth}px`;
+          pill.style.height = `${link.offsetHeight}px`;
+          pill.style.transform = `translate(${link.offsetLeft}px, ${link.offsetTop}px)`;
+        };
+        if (!pillShown) {
+          // First appearance: jump into place (no slide from the left edge), then fade in
+          pill.style.transition = 'none';
+          place();
+          void pill.offsetWidth;
+          pill.style.transition = '';
+          pillShown = true;
+        } else {
+          place();
+        }
+        pill.classList.add('is-on');
       };
       window.addEventListener('scroll', () => { if (!spyTick) { spyTick = true; requestAnimationFrame(spy); } }, { passive: true });
-      window.addEventListener('resize', spy);
+      window.addEventListener('resize', () => { pillShown = false; spy(); });
+      document.fonts?.ready.then(() => { pillShown = false; spy(); }); // link widths change once Inter loads
       spy();
 
       // Mobile menu
