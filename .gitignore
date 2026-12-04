@@ -13,6 +13,10 @@ __pycache__/
 .venv/
 venv/
 .env
+# Microsoft login token cache (normally in ~/.kc/, this is a safety net)
+*token_cache*.json
+sync_manifest*.json
+.kc/
 
 # ---- Website build (src/frontend) ----
 node_modules/

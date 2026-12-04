@@ -134,6 +134,32 @@
 }
 .calc-btn:hover { background: var(--color-kc-500); }
 
+/* Estimated score card: soft glow + pop when the score changes */
+.score-card {
+  box-shadow: 0 25px 60px -20px rgb(124 77 255 / 0.85), inset 0 1px 0 rgb(255 255 255 / 0.25);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.score-card:hover { transform: translateY(-4px); box-shadow: 0 32px 70px -20px rgb(124 77 255 / 1), inset 0 1px 0 rgb(255 255 255 / 0.3); }
+.score-bump { display: inline-block; animation: score-bump 0.35s ease; }
+@keyframes score-bump { 40% { transform: scale(1.15); text-shadow: 0 0 24px rgb(255 255 255 / 0.6); } }
+@media (prefers-reduced-motion: reduce) { .score-bump { animation: none; } .score-card:hover { transform: none; } }
+
+/* Header scroll-spy: active section link (unlayered so it beats text-white/70) */
+.nav-link { position: relative; z-index: 1; display: inline-block; }
+.nav-link.is-active { color: #fff; }
+/* Sliding pill behind the active link (positioned from JS) */
+.nav-pill {
+  position: absolute; top: 0; left: 0; z-index: 0; width: 0; height: 0;
+  border-radius: 9999px; pointer-events: none; opacity: 0;
+  background: linear-gradient(135deg, rgb(155 123 255 / 0.35), rgb(106 44 255 / 0.35));
+  border: 1px solid rgb(255 255 255 / 0.14);
+  box-shadow: 0 6px 20px -8px rgb(124 77 255 / 0.9), inset 0 1px 0 rgb(255 255 255 / 0.15);
+  transition: transform 0.45s cubic-bezier(.3, 1.3, .5, 1), width 0.45s cubic-bezier(.3, 1.3, .5, 1), opacity 0.25s ease;
+}
+.nav-pill.is-on { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .nav-pill { transition: opacity 0.2s ease; } }
+.nav-link-m.is-active { color: #fff; background: rgb(124 77 255 / 0.2); }
+
 /* Score bar fill */
 .bar { transform-origin: left; transform: scaleX(0); transition: transform 1.2s cubic-bezier(.2,.8,.2,1); }
 .is-visible .bar { transform: scaleX(1); }

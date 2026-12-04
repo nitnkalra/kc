@@ -1,3 +1,4 @@
+import faulthandler
 import logging
 
 from config import LOG_DIR
@@ -9,7 +10,9 @@ _LOG_FILE = _LOG_DIR / "kc_leaderboard.log"
 
 def get_logger() -> logging.Logger:
     """
-    Return the 'kc' logger, creating file handler on first call.
+    Return the 'kc' logger, creating the file handler on first call.
+    Everything (info, warnings, errors with traceback) goes to the log file
+    only - nothing is printed to the terminal.
     Log directory is resolved relative to the backend (src/backend/logs/),
     so the log lands in the same place regardless of cwd.
     """
@@ -28,5 +31,9 @@ def get_logger() -> logging.Logger:
     handler = logging.FileHandler(_LOG_FILE, encoding="utf-8")
     handler.setFormatter(formatter)
     logger.addHandler(handler)
+
+    # A hard crash (native library, unsupported Python version) ends the
+    # process without a Python exception - write where it happened to the log.
+    faulthandler.enable(file=handler.stream)
 
     return logger
