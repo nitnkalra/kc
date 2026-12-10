@@ -1,6 +1,6 @@
 """
-Attendance file helpers - shared by core/processor.py, core/score_timeline.py
-and reports/charts.py so every module agrees on a session's files and date.
+Attendance file helpers, used by core/processor.py, core/score_timeline.py
+and publish/publish_site.py so they all agree on a session's files and date.
 
 A session folder can hold one attendance file per day (pattern
 ATTENDANCE_FILE_PATTERN in config/paths.py):

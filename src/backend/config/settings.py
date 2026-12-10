@@ -1,12 +1,10 @@
 """
-SETUP - the only file you normally need to edit.
+The file you normally edit.
 
-    Moving to a new machine / sharing with someone else -> KC_ROOT
-    Starting a new season                               -> SEASON
-    Changing the look of PNGs and charts                -> ACTIVE_THEME
+    New machine / local data instead of SharePoint -> USE_SHAREPOINT, KC_ROOT
+    New season                                      -> SEASON
 
-Everything else (paths, scoring, graphs, site) is derived in the other
-config/*.py files.
+The rest of config/ (paths, points, site) builds on these values.
 """
 
 from pathlib import Path
@@ -25,21 +23,3 @@ KC_ROOT = (
 
 # Active season sub-folder name - change to "season_7", "season_8", etc.
 SEASON = "season_6"
-
-# ---------------------------------------------------------------------------
-# Active theme - change this one value to reskin every PNG and chart.
-# Palettes are defined in config/themes.py.
-#
-#   power_bi_light      - white bg, blue accent
-#   power_bi_dark       - dark gray bg, blue accent
-#   power_bi_executive  - near-black bg, gold accent
-#   power_bi_innovate   - white bg, purple accent
-#   power_bi_frontier   - white bg, teal accent           <- default
-#   mckinsey            - white bg, deep navy + sky blue
-#   tableau             - off-white bg, muted blue series
-#   salesforce          - light gray bg, Salesforce blue
-#   google_looker       - white bg, Google blue
-#   minimal_corporate   - near-white bg, dark slate + blue
-#   microsoft_office    - white bg, Office green + blue
-# ---------------------------------------------------------------------------
-ACTIVE_THEME = "power_bi_frontier"

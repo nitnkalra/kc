@@ -12,6 +12,9 @@ Reads KC source files and writes JSON into ``src/frontend/src/data/``:
 Only names, scores, topics and per-session counts are exported. Emails
 and individual attendance / feedback records never leave the KC folder.
 
+The same data also goes to ``outputs/Website_Data.xlsx`` (one sheet per
+section of the site) so the numbers on the site can be checked in Excel.
+
 Run standalone (from src/backend):  python -m publish.publish_site
 Or from main.py:                    publish_site(logger)
 """
@@ -41,6 +44,7 @@ from config import (
     QUIZ_WINNER_POINTS,
     KC_ROOT,
     LEADERBOARD_JSON_PATH,
+    OUTPUT_FOLDER,
     PARTICIPANT_HISTORY_PATH,
     POSITIVE_RATINGS,
     PRESENTATION_POINTS,
@@ -52,6 +56,7 @@ from config import (
     SESSION_SUMMARY_SHEET,
     SESSION_TYPE_COLUMN,
     SITE_DATA_DIR,
+    WEBSITE_DATA_PATH,
     WINNERS_COUNT,
 )
 from config.categories import SITE_CATEGORIES, map_category
@@ -304,6 +309,117 @@ def _build_last_season(current: int) -> Optional[dict]:
 
 
 # ---------------------------------------------------------------------------
+# Website_Data.xlsx - the site data laid out for checking by hand
+# ---------------------------------------------------------------------------
+
+def _write_website_excel(data: dict, logger) -> None:
+    """Write what the site shows into one Excel file, one sheet per section.
+
+    ``data`` holds the exact payloads written to the JSON files, so this is
+    what the site shows - nothing is recalculated here.
+    """
+    leaderboard = data.get("leaderboard") or {}
+    last = data.get("last_season") or {}
+    sessions = data["sessions"]["sessions"]
+    insights = data["insights"]["sessions"]
+    scoring = data["scoring"]
+
+    standings = pd.DataFrame(
+        [
+            {"Rank": i, "Name": r["name"], "Score": r["score"]}
+            for i, r in enumerate(leaderboard.get("data", []), start=1)
+        ],
+        columns=["Rank", "Name", "Score"],
+    )
+
+    winners = pd.DataFrame(
+        [
+            {"Season": last.get("season"), "Rank": i, "Name": r["name"], "Score": r["score"]}
+            for i, r in enumerate(last.get("winners", []), start=1)
+        ],
+        columns=["Season", "Rank", "Name", "Score"],
+    )
+
+    # One row per topic. A DECODE-IT session with 4 talks gives 4 rows.
+    # Sessions from before season 5 have no season in all_session_details -
+    # the site counts them only under "All Time", so label them that way.
+    session_rows = []
+    for s in sessions:
+        program = "DECODE-IT" if s["program"] == "decode-it" else "Tech Tuesdays"
+        season = s["season"] if s["season"] is not None else "Older (All Time only)"
+        if s["program"] == "decode-it":
+            for t in s.get("topics") or [{"title": "", "category": None}]:
+                session_rows.append([season, program, t["title"], t["category"]])
+        else:
+            session_rows.append([season, program, s["title"], s.get("category")])
+    session_df = pd.DataFrame(
+        session_rows, columns=["Season", "Program", "Topic", "Category"]
+    )
+
+    insight_df = pd.DataFrame(
+        [
+            {
+                "Date": r["date"],
+                "Season": r["season"],
+                "Program": "DECODE-IT" if r["program"] == "decode-it" else "Tech Tuesdays",
+                "Session": r["title"],
+                "Attendees": r["attendees"],
+                "Participation_%": r["participationRate"],
+                "Feedback": r["feedback"],
+                "Positive_Feedback": r["positiveFeedback"],
+            }
+            for r in insights
+        ],
+        columns=[
+            "Date", "Season", "Program", "Session", "Attendees",
+            "Participation_%", "Feedback", "Positive_Feedback",
+        ],
+    )
+
+    points = [
+        [f"Attendance {threshold}% or more", pts]
+        for threshold, pts in scoring["attendanceBands"]
+    ] + [
+        ["Feedback form", scoring["feedback"]],
+        ["Presenting (Tech Tuesdays)", scoring["presentation"]],
+        ["DECODE-IT speaker pool (split equally)", scoring["decodePool"]],
+        ["Open Mic (each participant)", scoring["openMic"]],
+        ["Quiz 1st position", scoring["quizWinner"]],
+        ["Consecutive sessions (per pair)", scoring["consecutiveBonus"]],
+    ]
+    points_df = pd.DataFrame(points, columns=["Rule", "Points"])
+
+    about = pd.DataFrame(
+        [
+            ["Generated", _run_date()],
+            ["Current season", data["sessions"]["currentSeason"]],
+            ["Leaderboard", "Current season standings, same order as the site"],
+            ["Last_Season", "Previous season top winners"],
+            ["Sessions", "All-time session list, one row per topic"],
+            ["Insights", "Numbers behind the 3 Insights charts"],
+            ["Points", "Points table / calculator on the site"],
+            ["Note", "Score breakdown per person: Leaderboard.xlsx and Score_Timeline.xlsx"],
+        ],
+        columns=["Sheet", "What it shows"],
+    )
+
+    OUTPUT_FOLDER.mkdir(exist_ok=True)
+    with pd.ExcelWriter(WEBSITE_DATA_PATH, engine="openpyxl") as writer:
+        about.to_excel(writer, sheet_name="About", index=False)
+        standings.to_excel(writer, sheet_name="Leaderboard", index=False)
+        winners.to_excel(writer, sheet_name="Last_Season", index=False)
+        session_df.to_excel(writer, sheet_name="Sessions", index=False)
+        insight_df.to_excel(writer, sheet_name="Insights", index=False)
+        points_df.to_excel(writer, sheet_name="Points", index=False)
+
+    logger.info(
+        f"Excel saved - {WEBSITE_DATA_PATH.name} "
+        f"({len(standings)} leaderboard rows, {len(session_df)} topics, "
+        f"{len(insight_df)} insight sessions)"
+    )
+
+
+# ---------------------------------------------------------------------------
 # Entry point
 # ---------------------------------------------------------------------------
 
@@ -313,16 +429,19 @@ def publish_site(logger) -> None:
         return
 
     current = _season_number(SEASON)
+    written: dict = {}   # payloads as written to JSON, reused for Website_Data.xlsx
 
-    _write("scoring.json", _build_scoring(), logger)
+    written["scoring"] = _build_scoring()
+    _write("scoring.json", written["scoring"], logger)
 
     sessions = _build_sessions(logger)
 
-    _write("sessions.json", {
+    written["sessions"] = {
         "currentSeason": current,
         "categories": SITE_CATEGORIES,
         "sessions": sessions,
-    }, logger)
+    }
+    _write("sessions.json", written["sessions"], logger)
 
     this_season = [s for s in sessions if s["season"] == current]
     logger.info(
@@ -332,23 +451,28 @@ def publish_site(logger) -> None:
         f"season {current}: {len(this_season)}"
     )
 
-    _write("insights.json", _build_insights(current, logger), logger)
+    written["insights"] = _build_insights(current, logger)
+    _write("insights.json", written["insights"], logger)
 
     standings = _read_standings(LEADERBOARD_JSON_PATH)
     if standings is None:
         logger.warning(f"{LEADERBOARD_JSON_PATH.name} not found - leaderboard not updated")
     else:
-        _write("leaderboard.json", {
+        written["leaderboard"] = {
             "title": "Season Standings",
             "lastUpdated": _run_date(),
             "data": standings,
-        }, logger)
+        }
+        _write("leaderboard.json", written["leaderboard"], logger)
 
     last = _build_last_season(current) if current else None
     if last is None:
         logger.warning("Previous season leaderboard not found - winners not updated")
     else:
+        written["last_season"] = last
         _write("last_season.json", last, logger)
+
+    _write_website_excel(written, logger)
 
     if AUTO_GIT_PUSH:
         _git_push(logger)

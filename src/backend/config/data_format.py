@@ -33,8 +33,8 @@ POSITIVE_RATINGS         = ["excellent", "very good"]
 FEEDBACK_CATEGORY_COLUMN = "What did you like most about the session?"
 
 # Anonymous feedback detection - emails matching any of these markers are
-# treated as unidentifiable. Points cannot be awarded but feedback counts
-# and ratings are still used for graphs (feedback_trend, session_summary).
+# treated as unidentifiable. No points for them, but they still count in
+# Session_Summary and the site's feedback chart.
 ANONYMOUS_EMAIL_MARKERS = ["anonymous", "anonymous@", ""]
 
 # ---------------------------------------------------------------------------

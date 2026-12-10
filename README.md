@@ -8,8 +8,8 @@ kc/
 ├── .gitignore
 ├── README.md
 └── src/
-    ├── backend/    <- Python pipeline (scores, reports, website data)  -> see src/backend/README.md
-    └── frontend/   <- Astro website (GitHub Pages)                    -> see src/frontend/README.md
+    ├── backend/    <- Python pipeline (scores, check Excels, site data) -> see src/backend/README.md
+    └── frontend/   <- Astro website (GitHub Pages)                     -> see src/frontend/README.md
 ```
 
 ## Single source of truth

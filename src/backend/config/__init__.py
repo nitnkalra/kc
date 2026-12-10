@@ -1,23 +1,21 @@
 """
-KC configuration package.
+KC config.
 
-    settings.py       KC_ROOT, SEASON, ACTIVE_THEME   <- the only file you normally edit
-    paths.py          all input / output / project paths (derived)
-    scoring_rules.py  every point value (pipeline + website)
-    data_format.py    Excel column / sheet names, bot email
-    theme.py          active theme colors (palettes in themes.py)
-    graphs.py         leaderboard PNG layout + chart size
-    site.py           website publishing (auto git push, winners)
-    categories.py     free-text category -> site category mapping
+    settings.py       USE_SHAREPOINT, KC_ROOT, SEASON - the one you normally edit
+    paths.py          input / output / repo paths, built from settings
+    scoring_rules.py  point values (used by the pipeline and the site)
+    data_format.py    Excel column and sheet names, bot email
+    site.py           site publishing (auto git push, winners count)
+    categories.py     free-text category -> site category
+    sharepoint.py     SharePoint site / folder and Entra app IDs
 
-Everything is re-exported here, so modules simply use:
-    from config import SEASON, ATTENDANCE_BANDS, CHART_DPI
+The first five are re-exported here, so other modules just do
+``from config import SEASON, ATTENDANCE_BANDS``. categories and sharepoint
+are imported directly where they are needed.
 """
 
 from .settings import *        # noqa: F401,F403
 from .paths import *           # noqa: F401,F403
 from .scoring_rules import *   # noqa: F401,F403
 from .data_format import *     # noqa: F401,F403
-from .theme import *           # noqa: F401,F403
-from .graphs import *          # noqa: F401,F403
 from .site import *            # noqa: F401,F403

@@ -1,7 +1,8 @@
 # KC Leaderboard - Backend
 
-Python pipeline: reads the KC Excel files, calculates scores and writes the
-leaderboard, reports, charts and the website data (`src/frontend/src/data/`).
+Python pipeline: reads the KC Excel files, calculates scores, writes the
+website data (`src/frontend/src/data/`) and a few Excel files you can use to
+check the numbers.
 
 All commands below are run from `src/backend/`.
 
@@ -12,21 +13,18 @@ src/backend/
 ├── main.py              <- run this
 ├── requirements.txt     <- Python package versions (single source)
 ├── config/
-│   ├── settings.py      <- KC_ROOT, SEASON, ACTIVE_THEME (the only file you normally edit)
-│   ├── paths.py         <- all input / output / project paths (derived)
-│   ├── scoring_rules.py <- every point value (pipeline + website)
+│   ├── settings.py      <- USE_SHAREPOINT, KC_ROOT, SEASON (the one you normally edit)
+│   ├── paths.py         <- input / output / repo paths
+│   ├── scoring_rules.py <- point values (pipeline + website)
 │   ├── data_format.py   <- Excel column / sheet names, bot email
-│   ├── theme.py         <- active theme colors
-│   ├── themes.py        <- theme palettes
-│   ├── graphs.py        <- leaderboard PNG layout + chart size
 │   ├── site.py          <- website publishing (auto git push, winners)
-│   └── categories.py    <- free-text category -> site category mapping
-├── core/                <- processor.py (scoring pipeline), scoring.py, score_timeline.py
-├── reports/             <- leaderboard.py (PNG), charts.py (graphs)
-├── publish/             <- publish_site.py (website JSON + auto git push)
-├── utils/               <- logger.py
+│   ├── categories.py    <- free-text category -> site category
+│   └── sharepoint.py    <- SharePoint site / folder, Entra app IDs
+├── core/                <- processor.py (scoring), scoring.py, score_timeline.py, attendance.py
+├── publish/             <- publish_site.py (website JSON + Website_Data.xlsx + git push)
+├── utils/               <- logger.py, sharepoint_sync.py
 ├── scripts/             <- one-time scripts (build_participant_history.py)
-└── notebooks/           <- analysis, Color Theme Preview
+└── notebooks/           <- analysis
 ```
 
 ## Create venv
@@ -113,18 +111,7 @@ python main.py
 The run pushes `src/frontend/src/data/*.json` to `develop`. To go live:
 merge PR `develop -> qa`, then PR `qa -> main` (GitHub Actions deploys the site).
 
-Outputs saved to `season_5/outputs/`:
-
-- `leaderboard.png`
-- `leaderboard.json`
-- `Leaderboard.xlsx`
-- `Session_Summary.xlsx`
-- `Score_Timeline.xlsx`
-- `feedback_trend.png`
-- `session_count.png`
-- `employees_vs_participants.png`
-- `employees_vs_participants_monthly.png`
-- `participation_rate.png`
+Outputs go to `<season>/outputs/` (see Step 7 below for what each one is).
 
 ---
 
@@ -236,21 +223,26 @@ python main.py
 
 ### Step 7 — Verify Outputs
 
-Check the `outputs/` folder inside the active season for updated files.
+Open the season's `outputs/` folder and check the numbers there before
+merging to `main`.
 
 ```
-season_5/outputs/
-├── leaderboard.png                        ← updated leaderboard image
-├── leaderboard.json                       ← raw leaderboard data
-├── Leaderboard.xlsx                       ← leaderboard in Excel
-├── Session_Summary.xlsx                   ← per-session summary + feedback insights
-├── Score_Timeline.xlsx                    ← score history across sessions
-├── feedback_trend.png
-├── session_count.png
-├── employees_vs_participants.png
-├── employees_vs_participants_monthly.png
-└── participation_rate.png
+season_6/outputs/
+├── Website_Data.xlsx     <- exactly what the site will show, one sheet per section
+├── Leaderboard.xlsx      <- everyone's total, split by attendance / feedback / presenting / ...
+├── Score_Timeline.xlsx   <- how each person's score built up, session by session
+├── Session_Summary.xlsx  <- per session: duration, attendees, feedback count
+└── leaderboard.json      <- standings used by the site (also next season's "last season")
 ```
+
+A quick way to check: pick a name in `Website_Data.xlsx` -> Leaderboard, find
+the same person in `Leaderboard.xlsx` for the split, and in
+`Score_Timeline.xlsx` -> Timeline to see which session gave which points.
+The Insights sheet should match `Session_Summary.xlsx` session by session.
+
+Don't delete `Session_Summary.xlsx` or `leaderboard.json` - the site reads them
+for this and older seasons. No images are made any more; the site draws its own
+charts.
 
 ---
 
@@ -260,9 +252,7 @@ season_5/outputs/
 | --- | --- |
 | A new employee has joined | `<season>/employee_master.xlsx` |
 | Starting a new season | `config/settings.py` → change `SEASON = "season_7"` |
-| Changing the visual theme | `config/settings.py` → change `ACTIVE_THEME` |
 | Updating scoring rules or points | `config/scoring_rules.py` (website updates automatically on next run) |
-| Resizing the leaderboard image | `config/graphs.py` → change `LEADERBOARD_WIDTH` |
 | Excel column / sheet name changed | `config/data_format.py` |
 | New free-text category on the site | `config/categories.py` |
 | Upgrading a Python package | `requirements.txt` (only place) |

@@ -1,6 +1,8 @@
 import json
-import pandas as pd
 from datetime import timedelta
+from pathlib import Path
+
+import pandas as pd
 
 from config import (
     # Paths
@@ -10,7 +12,6 @@ from config import (
     ALL_SESSIONS_PATH,
     VOLUNTEER_PATH,
     PARTICIPANT_HISTORY_PATH,
-    ATTENDANCE_FILE,
     FEEDBACK_FILE,
     OUTPUT_FOLDER,
     LEADERBOARD_JSON_PATH,
@@ -558,8 +559,8 @@ def process_season(logger) -> pd.DataFrame:
             )
             feedback_count = len(feedback)
 
-            # Filter out anonymous emails — points cannot be awarded but
-            # counts and ratings are still used for graphs.
+            # Anonymous responses get no points, but still count in
+            # Session_Summary (and so on the site's feedback chart).
             feedback_emails = {
                 e for e in feedback["Email"]
                 if e not in ANONYMOUS_EMAIL_MARKERS
@@ -568,7 +569,7 @@ def process_season(logger) -> pd.DataFrame:
                 logger.warning(
                     f"[{session_id}] Feedback is anonymous "
                     f"({feedback_count} responses) — "
-                    f"points skipped, graphs unaffected."
+                    f"points skipped, feedback counts unaffected."
                 )
 
             # Rating column — config constant first, fuzzy fallback
